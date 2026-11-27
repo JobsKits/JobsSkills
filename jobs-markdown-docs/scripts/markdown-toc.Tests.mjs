@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { checkMarkdown, cleanMarkdown, inspectMarkdown, smudgeMarkdown } from '../assets/markdown-toc/MarkdownToc.mjs';
+import { checkMarkdown, cleanMarkdown, inspectMarkdown, persistentNodeExecutable, smudgeMarkdown } from '../assets/markdown-toc/MarkdownToc.mjs';
 
 const scriptPath = fileURLToPath(new URL('../assets/markdown-toc/MarkdownToc.mjs', import.meta.url));
 const start = '<!-- jobs-toc:start -->';
@@ -60,6 +60,49 @@ function temporaryRepository(t) {
   fs.writeFileSync(path.join(root, '.gitattributes'), '/README.md filter=jobs-markdown-toc\n');
   return { root, globalConfig, run, git, cli };
 }
+
+test('Homebrew selects only a stable launcher for the running keg', { skip: process.platform === 'win32' }, t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jobs-toc-node-prefix-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const keg = path.join(root, 'Cellar', 'node@22', '22.8.1', 'bin', 'node');
+  const otherKeg = path.join(root, 'Cellar', 'node@22', '22.8.2', 'bin', 'node');
+  for (const candidate of [keg, otherKeg]) {
+    fs.mkdirSync(path.dirname(candidate), { recursive: true });
+    fs.writeFileSync(candidate, 'fixture');
+  }
+  const opt = path.join(root, 'opt', 'node@22');
+  fs.mkdirSync(path.dirname(opt));
+  fs.symlinkSync(path.dirname(path.dirname(keg)), opt, 'dir');
+  const launcher = path.join(opt, 'bin', 'node');
+  assert.equal(persistentNodeExecutable(keg, 'darwin', {}), launcher);
+  fs.unlinkSync(opt);
+  fs.symlinkSync(path.dirname(path.dirname(otherKeg)), opt, 'dir');
+  assert.equal(fs.realpathSync(launcher), fs.realpathSync(otherKeg));
+  assert.equal(persistentNodeExecutable(keg, 'darwin', {}), keg);
+});
+
+test('reinstall updates an owned obsolete driver without replacing its original recovery state', t => {
+  const repo = temporaryRepository(t);
+  const document = '# Fixture\n\n[toc]\n\n## Heading\n';
+  fs.writeFileSync(path.join(repo.root, 'README.md'), document);
+  const initial = repo.cli('install');
+  assert.equal(initial.status, 0, initial.stderr);
+  const stateFile = path.join(repo.root, '.git', 'jobs-markdown-toc.json');
+  const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  for (const mode of ['clean', 'smudge']) {
+    const key = `filter.jobs-markdown-toc.${mode}`;
+    const stale = `'/fixture/Cellar/node/22.8.1/bin/node' 'Scripts/MarkdownToc.mjs' ${mode}`;
+    state.installed[key] = [stale];
+    repo.git('config', '--local', key, stale);
+  }
+  fs.writeFileSync(stateFile, JSON.stringify(state));
+  const repaired = repo.cli('install');
+  assert.equal(repaired.status, 0, repaired.stderr);
+  const repairedState = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  assert.deepEqual(repairedState.previous, state.previous);
+  assert.notDeepEqual(repairedState.installed, state.installed);
+  assert.equal(fs.readFileSync(path.join(repo.root, 'README.md'), 'utf8'), document);
+});
 
 test('clean is idempotent; smudge restores the complete original source', () => {
   const source = '# Project\n\n[toc]\n\n## Install\n\nText stays here.\n\n### Options\n';

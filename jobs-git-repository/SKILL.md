@@ -1,6 +1,6 @@
 ---
 name: jobs-git-repository
-description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodules 多平台子模块、父子仓管理 GUI、父子仓 README、Markdown 目录过滤器、嵌套仓库、SourceTree 暂存与 Commit 路径修复、逐层提交推送、GitHub / Gitee 分支映射、OC main / byPods 与独立快照例外、脚本安装/升级入口或仓库级配置同步规则时使用。
+description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodules 多平台子模块、父子仓 README、Markdown 目录过滤器、嵌套仓库、SourceTree 暂存与 Commit 路径修复、逐层提交推送、GitHub / Gitee 分支映射、OC main / byPods 与独立快照例外、脚本安装/升级入口或仓库级配置同步规则时使用。
 ---
 
 # Jobs [**Git**](https://git-scm.com/) 仓库规则
@@ -19,8 +19,7 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodul
   - [1.3、父仓子模块的 Git 元数据集中管理](#jobs-toc-heading-5)
   - [1.4、父子仓的多平台配置与 README 速览](#submodule-multi-platform)
     - [1.4.1、Git 克隆与拉取的来源显示](#git-source-logging)
-    - [1.4.2、父子嵌套仓库的双端管理面板](#nested-git-gui)
-  - [1.5、逐层推送的单本地分支与双平台同步](#jobs-toc-heading-9)
+  - [1.5、逐层推送的单本地分支与双平台同步](#jobs-toc-heading-8)
   - [1.6、OC 双工作目录与 Gitee 独立快照例外](#oc-main-bypods-snapshot)
   - [1.7、每个 Git 仓库的 README 与脚本概述](#repository-readme-contract)
   - [1.8、Markdown 目录过滤器的仓库接入与验证](#markdown-toc-git)
@@ -73,7 +72,7 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodul
 
   ```ini
   [submodule "SourceTree.command"]
-      path = SourceTree.command
+      path = JobsCommand@SourceTree
       url = ../SourceTree.sh.git
       branch = main
   ```
@@ -92,18 +91,7 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodul
 - 来源显示与参数、错误返回、提交 / 推送策略分开维护。用临时仓库和受控命令核对首次克隆 / 已有子仓的配置作用域、多平台与端口、递归来源、打印时序及脱敏，不运行真实业务入口验收日志。
 - 修改下载配置当前 Git 子模块入口及其同名副本前，必须完整读取同级附件[子模块下载入口路径约定](./路径约定-子模块下载入口.md)，同步用户指定范围内的副本与 README 示例。
 
-#### 1.4.2、<span id="nested-git-gui">父子嵌套仓库的双端管理面板</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
-
-- Jobs 自维护、以 `.gitmodules` 和 gitlink 组织父子关系的仓库，统一采用一个 [**Python**](https://www.python.org) GUI 管理子模块下载／递归同步、父子引用检查／修复与 `.gitmodules` 维护，按 [**MacOS**](https://www.apple.com/macos/)／[**WindowsOS**](https://www.microsoft.com/windows) 双端设计。新建或用户点名迁移时应用；标准落库不授权扫描改造其它父子仓，推广范围等待用户指定，未登记的嵌套独立仓库不自动接管。
-- 本节适用的 Git 父子仓管理面板统一采用以下界面口径，不泛化到其它产品：主标题明确体现“Git 父／子仓”，主标题前显示直观图标；语言与主题控制置于同一横行，各自标签前显示能表达用途的图标。“选择仓库”按钮及各语言对应文案不带 `...` 或 `…`。移除“进入面板只扫描……”的整条常驻提示，保留只读进入、操作预览及执行确认行为。
-- 仓内使用一个独立功能目录，集中完整可修改源码、就近 `README.md`、资源／依赖、构建入口和生成的可运行包。该完整 GUI 工程是用户指定的集中布局，源码模块、内部辅助与构建入口不再逐文件套脚本同名包装目录。两端交付形态和构建／运行方式分别写清；本机实际生成并验证产物，另一端提供其原生构建与运行入口，未取得真实成品或未在目标系统运行的项目如实列为待验，不能将源码、空目录或跨端未执行的构建命令冒充成品。
-- 仓根只保留面向用户的最少双端启动入口，使用普通可读脚本或启动应用按入口自身位置解析相对路径到功能目录中的成品；不能使用 Finder 替身、绝对目标快捷方式或指向开发机路径的符号链接。源码／包内资源同样不依赖启动工作目录或仓库原位置，路径包含中文、空格和移动后的启动均须核对。
-- 从旧入口迁移前先盘点真实能力、默认值、确认、联网／配置写入和 Git 副作用，再以 GUI 中可见的功能与选项对账。只移除用户已指定收口的旧入口，保留未授权文件和其它工作区改动；根 README 改述真实启动方式与各项管理能力，配套资产盘点归 `项目相关报告/` 并区分源码实现、实际验证与待核项。
-- 面板先只读展示仓库、子模块、当前引用与配置，变更由用户选择目标、预览范围后发起；后台执行保持响应，失败能定位仓库／命令并重新加载。默认不暂存、不提交、不推送，不因“更新引用”自动改变索引或历史，不用强制重置／检出覆盖现有改动。下载来源、平台地址解析、字段保留与目录过滤器仍分别遵循本节既有规则，不能因换成 GUI 丢掉已明确的行为边界。
-- 缓存与构建产物清理不属于此 Git 配置面板；复用已有系统右键扩展或 `clean` 的职责，移除用户指定的重复仓根清理入口，不另造同功能按钮。GUI 的多语言、白天／黑夜／跟随系统、日志与异常处理按全局基线及 [Python 规则](../jobs-python/SKILL.md)执行。
-- Git 写入逻辑使用隔离仓库验证字段保留、未提交改动保护、失败停止与递归边界；启动器核对相对定位、成品与源码对应。两端实机结果分别记录，不把 MacOS 测试写成 WindowsOS 通过；验证本身不授权修改业务仓索引、提交、远端或其它仓库。
-
-### <span id="jobs-toc-heading-9" data-jobs-toc="v2">1.5、逐层推送的单本地分支与双平台同步 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-8" data-jobs-toc="v2">1.5、逐层推送的单本地分支与双平台同步 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 维护、排障或运行 [**Sourcetree**](https://www.sourcetreeapp.com/) 逐层空白提交并 Push 入口前，必须完整读取同级附件[逐层推送路径约定](./路径约定-SourceTree逐层推送.md)，执行单本地工作分支、双平台映射、失败停止及隔离验证要求；命中 OC 新旧工程时还必须读取下节[专用例外](#oc-main-bypods-snapshot)。
 
@@ -120,7 +108,7 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodul
 - 功能颗粒度、历史叙述清理，以及独立功能 / 关键目录的就近 README 与上级入口，统一按[README 功能覆盖规范](../jobs-markdown-docs/SKILL.md#readme-examples-first)执行；不能只列目录或执行里程碑，遗漏实际模式、选项及使用边界。
 - 当前任务新增或实际维护的 `Scripts/`、`scripts/` 等脚本目录必须同时维护就近的 `README.md`：写明该目录职责、真实文件结构、各实际脚本用途与入口、运行依赖、必要风险和产物 / 日志位置，并使用相对链接。根 README 负责总览，不能代替目录内说明；目录 README 也不替代根文档概述。已有内容增量补齐，不为满足本条扫描改写当前任务以外的脚本目录。
 - 脚本概述以 `JobsGenesis/README.md` 第六章经用户确认的版式为准：完整脚本名的相对链接直接作为无编号三级标题；紧随顶格 `> **目的：** ...`；再用顶格无编号列表按执行先后写关键里程碑，条件和菜单分支缩进两个空格，写清最后结果。该类脚本三级标题不额外加序号或上下导航，步骤不用数字；这是通用文档标题规则的明确例外。
-- 以源码和现有配套文档核对真实行为，简述中保留必要的确认方式、覆盖 / 删除范围、联网、提交或推送条件；不能把所有脚本套成同一模板能力，也不能仅列文件名、入口表或让用户跳转后才知道脚本做什么。尚未迁移的三个子模块脚本保留各自独立条目；已按[双端管理面板](#nested-git-gui)收口的仓库，改述 GUI 功能及真实启动入口，不保留已删除脚本的可运行说明。
+- 以源码和现有配套文档核对真实行为，简述中保留必要的确认方式、覆盖 / 删除范围、联网、提交或推送条件；不能把所有脚本套成同一模板能力，也不能仅列文件名、入口表或让用户跳转后才知道脚本做什么。尚未迁移的三个子模块脚本保留各自独立条目；已收口的入口依据[双端管理面板](../jobs-gui/references/desktop/git-submodule-manager.md#nested-git-gui)维护对应说明。
 - 批量整改先逐仓记录已有工作区与 README 状态，跳过 Git 元数据、依赖、构建产物及第三方源码，不为文档任务移动脚本或修改仓库关联。交付前复查所有目标 Git 根均有 README、目录条目符合磁盘布局、实际入口概述齐全、相对链接和锚点有效，并做渲染预览；静态核对不代表已运行有副作用的业务脚本。
 
 ### 1.8、<span id="markdown-toc-git">[**Markdown**](https://markdown.cn) 目录过滤器的仓库接入与验证</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>

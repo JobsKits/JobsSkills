@@ -14,7 +14,7 @@
 - [二、项目统计](#jobs-toc-heading-5)
   - [2.1、外层 SDK 与工具链版本](#jobs-toc-heading-6)
   - [2.2、建库与提交历史](#jobs-toc-heading-7)
-  - [2.3、前端页面数](#jobs-toc-heading-8)
+  - [2.3、界面统计](#jobs-toc-heading-8)
   - [2.4、后端规模统计](#jobs-toc-heading-9)
   - [2.5、业务逻辑与路由流程图](#jobs-toc-heading-10)
   - [2.6、功能清单](#jobs-toc-heading-11)
@@ -94,28 +94,13 @@
 
   这五个数字合起来才能判断项目是活跃维护还是已停摆，只写建库时间信息量不够。
 
-### <span id="jobs-toc-heading-8" data-jobs-toc="v2">2.3、前端页面数 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-8" data-jobs-toc="v2">2.3、界面统计 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-对于前端项目（[**iOS**](https://developer.apple.com/ios/)、[**Android**](https://developer.android.com)（含 [**HarmonyOS**](https://developer.huawei.com/consumer/cn/harmonyos/)）、Web），要写清楚具体有多少个页面（含子页面）。
-
-  计数口径必须写明，否则数字不可比：
-
-  - 计数单位：路由条目 / `ViewController` / `Activity` / 页面组件，四选一并注明
-  - 弹层、半屏、浮层是否计入，需明确
-  - H5 容器、跨端容器是否单独计数，需明确
-  - 建议同时给出路由数，便于与页面数交叉核对
-
-  填写表格：
-
-  | 端 | 页面数 | 子页面数 | 路由数 | 计数口径 |
-  | --- | --- | --- | --- | --- |
-  | iOS | | | | |
-  | Android（含鸿蒙） | | | | |
-  | Web | | | | |
+按[界面资产与页面计数](../jobs-gui/references/verification/frontend-inventory.md#frontend-page-count)登记。
 
 ### <span id="jobs-toc-heading-9" data-jobs-toc="v2">2.4、后端规模统计 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-前端交付的最小单元是"页面"，后端交付的最小单元是"接口"。所以后端主指标为**对外接口数**，对标前端页面数。
+后端交付的最小单元为接口，主指标为**对外接口数**。
 
   需要统计的八项：
 
@@ -147,7 +132,6 @@
 
   - 只统计**对外暴露**的接口，内部方法、`health check`、管理端点不计入
   - 必须给出统计依据来源，便于复核
-  - 交叉校验：正常情况下页面数与接口数比例在 1:2 ~ 1:5 之间，偏离过大需在备注中说明原因，如中台型、平台型后端
 
 ### <span id="jobs-toc-heading-10" data-jobs-toc="v2">2.5、业务逻辑与路由流程图 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 

@@ -1,6 +1,6 @@
 ---
 name: jobs-podspec
-description: 当任务涉及 CocoaPods、Podspec、source_files、public_header_files、resource_bundles、xcconfig、JobsPodspecKit.rb、本地 Pod 发布配置，或 iOS 的 pod install / Xcode 挂载脚本及 README 同步时使用。
+description: 当任务涉及 CocoaPods、Podfile / Podfile.deps 书写与对齐、Podspec、source_files、public_header_files、resource_bundles、xcconfig、JobsPodspecKit.rb、本地 Pod 发布配置、JobsByPods 到 JobsProds 的依赖同步，或 iOS 的 pod install / Xcode 挂载脚本及 README 同步时使用。
 ---
 
 # Jobs [**CocoaPods**](https://cocoapods.org/) [**Podspec**](https://guides.cocoapods.org/syntax/podspec.html) 规范
@@ -19,6 +19,7 @@ description: 当任务涉及 CocoaPods、Podspec、source_files、public_header_
   - [1.3、基础信息与 source](#podspec-metadata-source)
   - [1.4、入口头文件 / Core / Support](#podspec-core-support)
   - [1.5、资源、排除与依赖](#podspec-resources-dependencies)
+    - [1.5.1、Pod 依赖默认使用最新兼容稳定版](#pod-version-policy)
   - [1.6、xcconfig 与校验](#podspec-xcconfig-validation)
     - [1.6.1、Podfile / Podfile.deps 解耦、展示与脚本边界](#podfile-dependencies)
     - [1.6.2、iOS 安装与构建挂载脚本的 README 强制同步](#ios-script-readme-sync)
@@ -120,8 +121,15 @@ description: 当任务涉及 CocoaPods、Podspec、source_files、public_header_
 - 自研 Pod 优先调用 `JobsPodspecKitForPodName.apply_standard_exclude_files(spec)`。
 - Manual Pod 没有 `JobsPodspecKit` 时，要手写完整排除清单，至少覆盖 [**macOS**](https://www.apple.com/macos/) 垃圾文件、Git / [**SVN**](https://subversion.apache.org/)、[**CocoaPods**](https://cocoapods.org/)、[**Xcode**](https://developer.apple.com/xcode/)、Demo / Example / Test、文档截图、CI / 临时 / 压缩包。
 - `frameworks` 使用数组，按现有 Jobs 风格多行写。
-- 依赖优先一行一个，放在 `frameworks` 后或对应 subspec 内。有版本约束时使用 [**CocoaPods**](https://cocoapods.org/) 原生写法，例如 `spec.dependency 'lottie-ios', '~> 2.5.3'`。
+- 依赖优先一行一个，放在 `frameworks` 后或对应 subspec 内，版本声明执行 [Pod 依赖版本策略](#pod-version-policy)。
 - 聚合 Pod 依赖很多时，可以先定义 `common_dependencies`，再用 lambda 统一添加。
+
+#### 1.5.1、<span id="pod-version-policy">Pod 依赖默认使用最新兼容稳定版</span>
+
+- 适用于 iOS 的 OC 新旧、Swift UIKit、SwiftUI 基础工程和 `JobsProds` 的 iOS 工程。Jobs 自维护的 `Podfile`、`Podfile.deps`、podspec 的 `dependency`（含 subspec）默认只声明 Pod 或 subspec 名称，例如 `pod 'Realm'`、`spec.dependency 'SnapKit'`。由 CocoaPods 按部署目标、发布源和依赖图解析可用的最新兼容稳定版本。
+- 只有实际存在源代码 API、ABI、供应商 SDK／插件、工具链或可复现的集成兼容限制时，才写最窄的必要版本范围。声明旁注明受影响的 API 或依赖组合及依据，升级条件消失时移除约束。仍调用 `LOTAnimationView` 等旧 Objective-C 接口的项目可保留 `pod 'lottie-ios', '~> 2.5.3'`。Lottie 3.0 已改用 Swift 实现和新接口。[Lottie 3.0 上游说明](https://github.com/airbnb/lottie-ios/blob/3.0.0/README.md)
+- 保留实际需要的 `:path`、`:git`、私有源、subspec、模块化头和测试配置。普通公开依赖禁止以固定版本 tag 或 commit 绕开此规则。自建 Pod 的 `spec.version`、最低系统版本和外部 SDK 的明确兼容元数据继续按其各自用途维护。生成产物、人工引入或供应商源码遵循所有权边界。
+- `Podfile.lock` 由 CocoaPods 生成并记录实际解析版本。常规安装复用锁文件，需要追新时使用 `pod update <Pod名>` 对目标依赖重新解析，既有锁文件和工程生成物通过工具正常更新。按受影响项目验证解析、构建及关键调用，交付区分「声明已放开」与「依赖已升级并验证」。[CocoaPods 安装和更新说明](https://guides.cocoapods.org/using/pod-install-vs-update.html)
 
 ### 1.6、<span id="podspec-xcconfig-validation">`xcconfig` 与校验</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -150,6 +158,7 @@ description: 当任务涉及 CocoaPods、Podspec、source_files、public_header_
 
 - 修改 podspec 后要重点检查：`spec.name` 是否和文件名一致、入口头是否真实存在、`Core` / `Support` glob 是否命中、依赖是否形成循环、资源是否被错误放进 `source_files`。
 - 但凡修改 podspec 或本地 Pod 的依赖 / 入口 / 公开文件，都必须回到整个归属工程做使用面扫描并同步更新调用方。扫描范围至少包括主工程源码、Demo 入口、`import` / `#import`、其它 podspec 的 `dependency`、`Podfile` / `Podfile.deps`、README / 技术文档和脚本中的 Pod 名；不能只通过 `ruby -c`、`pod ipc spec` 或 `pod install` 判断完成。生成物如 `Podfile.lock`、`PodspecDependencyReport` 若本轮未重新生成，最终回复必须说明它们仍可能保留旧引用。
+- 修改 Jobs 自建 Pod 的 podspec 或包间依赖，或调整 `Podfile` / `Podfile.deps` 中对该 Pod 的引用时，即使没有改包源码，也必须在同一任务执行[共享依赖变更与 JobsProds 同步](../jobs-objective-c-pods/项目路径与同步映射.md#jobsprods-shared-dependencies)。
 - 本地 Pod 修改后，`pod install` 成功只代表 CocoaPods 主流程没有中断，不代表 Pods 工程在 Xcode 里可用。必须继续验证 `Pods/Pods.xcodeproj` 能被 `xcodeproj` 打开、根对象仍是 `PBXProject`、目标 Pod target / scheme 存在、`Development Pods > Pod名` 能展开出 `Core` / `Support` / `Pod` / `Support Files`。如果 Xcode 左侧 Pod 名能看到但没有子项，优先排查 Podfile 脚本或 `JobsPodspecKit.rb` 是否写坏 group / file reference / UUID。
 - 建议把本地 Pod 可见性检查写成固定命令：`ruby -rxcodeproj -e 'p = Xcodeproj::Project.open("Pods/Pods.xcodeproj"); puts [p.root_object.isa, p.targets.find { |t| t.name == "Pod名" }&.name].join(" | ")'`，再用 `xcodebuild -workspace 工程.xcworkspace -list | rg "Pod名"` 验证 scheme。只有这两步都正常，才算解决“pod install 不报错但 Xcode 左侧不可展开”的问题。
 
@@ -157,7 +166,15 @@ description: 当任务涉及 CocoaPods、Podspec、source_files、public_header_
 
 - 从零搭建或交付 iOS 原生项目时，先核对[工程蓝本与安装收尾要求](../jobs-software-project/软件项目开发与交付规范.md#ios-native-baseline)，本节继续负责依赖解耦、文件展示及安全调用的具体实施。项目路线未确认时由 [jobs-software-project](../jobs-software-project/SKILL.md)先完成选择询问与可补填文档，不因文档更新触发真实安装或批量改写既有 hook。
 - `Podfile.deps` 只维护 `pod` 依赖定义，不直接执行外部脚本；需要挂载脚本时统一放在 `Podfile` 的 `pre_install`、`post_install` 或 `post_integrate` 中处理。
-- 依赖清单以直观为先：每个依赖单独写一行 `pod '名称', :path => '实际路径'`；远端依赖直接写名称与版本。可保留 `byJobs` 等分组方法，但不使用 `%w` + `each`、字符串插值或路径推导来压缩声明，方便逐条阅读、注释和调整。
+- 依赖清单以直观为先：每个依赖单独写一行 `pod '名称', :path => '实际路径'`；远端依赖直接写名称，版本例外执行 [Pod 依赖版本策略](#pod-version-policy)。可保留 `byJobs` 等分组方法，但不使用 `%w` + `each`、字符串插值或路径推导来压缩声明，方便逐条阅读、注释和调整。
+- <span id="podfile-option-alignment">依赖选项列对齐</span>。Jobs 自维护的 `Podfile` 和 `Podfile.deps`（包括 OC 新旧、Swift UIKit、SwiftUI 及 JobsProds）按现有依赖分组排版。同组各行的 `:path =>` 竖向对齐，带 `:testspecs =>` 的行再独立对齐该列。以选项开头的 `:` 为对齐点，在选项前补空格并保留原有缩进。组内条件分支和已注释的依赖行沿用所在组的列位置。纯排版改动保留依赖名、路径、选项及其顺序、注释状态和分组，核对差异并用 `ruby -c` 验证。
+
+  ```ruby
+  pod 'JobsBaseUI',     :path => 'JobsByPods/JobsBaseUI@Pods',     :testspecs => ['Stability']
+  pod 'JobsNetworking', :path => 'JobsByPods/JobsNetworking@Pods', :testspecs => ['Stability']
+  pod 'JobsAppTools',   :path => 'JobsByPods/JobsAppTools@Pods'
+  ```
+
 - `Podfile` 里凡是调用外部脚本、`load` 外部 Ruby 文件、`.command`、`.sh`、`.rb` 或 `ScriptsByPods` 下的工具，都必须先判断文件是否存在。脚本不存在、`chmod +x` 失败或脚本执行失败时，默认只打印告警并 `return` / 跳过，不中断 `pod install` 主流程。
 - 只有用户明确要求某个脚本是强制门禁时，才允许用 `raise` 阻塞；否则依赖报告、[**CodeGraph**](https://github.com/colbymchenry/codegraph)、资源清理、[**Flutter**](https://flutter.dev/)/[**Unity**](https://unity.com/) 辅助脚本都按“可选增强，失败不阻塞”处理。
 - 新增脚本入口时优先封装统一 helper，例如 `jobs_run_external_script(...)` 或 `run_xxx_script`，不要在 Podfile 里散落裸 `system(script_path)`。

@@ -21,7 +21,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 本附件用于把[业务体验推导](../SKILL.md)落到可检查的方案。按任务规模压缩或展开；示例是推演方法，不是每个项目必须附加的功能清单。
+> 本附件用于把[业务体验推导](../experience.md)落到可检查的方案。按任务规模压缩或展开；示例是推演方法，不是每个项目必须附加的功能清单。
 
 ## 一、<span id="contract">最小体验方案</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

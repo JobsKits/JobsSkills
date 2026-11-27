@@ -20,7 +20,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 本附件由[从零到一 Skill](./SKILL.md)在项目包含界面设计、实现或评审时加载，记录现用外源 UI 能力及恢复入口。业务体验由 [jobs-frontend-experience](../jobs-frontend-experience/SKILL.md)组织，外源指导按适用端和任务阶段落地；保留用户指定的视觉、技术路线及本期范围。
+> 本附件由[GUI Skill](../../SKILL.md)在项目包含界面设计、实现或评审时加载，记录现用外源 UI 能力及恢复入口。业务体验由 [业务体验推导](../frontend/experience.md)组织，外源指导按适用端和任务阶段落地；保留用户指定的视觉、技术路线及本期范围。
 
 ## 一、<span id="usage">实际使用与阶段分工</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -31,15 +31,15 @@
 
 ## 二、<span id="user-skills">用户级外源 UI Skills</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-下表五项为当前保留入口；名称、用途和恢复分工在本附件维护，版本／提交／启停状态仍以全局公约 `AGENTS.md` 的“外源用户级 Skills 现用清单”和[前端安装锁](../frontend-skills.lock.json)为准，不另造一套版本常量。增加、替换或弃用 UI Skill 时，同任务更新公约与本表，移除弃用项，不累积历史安装列表。
+下表五项为当前保留入口；名称、用途和恢复分工在本附件维护，版本／提交／启停状态仍以全局公约 `AGENTS.md` 的“外源用户级 Skills 现用清单”和[前端安装锁](../../../frontend-skills.lock.json)为准，不另造一套版本常量。增加、替换或弃用 UI Skill 时，同任务更新公约与本表，移除弃用项，不累积历史安装列表。
 
 | Skill 与本地入口 | 用途 | 来源与恢复依据 |
 | --- | --- | --- |
-| [frontend-design](../frontend-design/SKILL.md) | 视觉方向、字体、配色与构图 | [**Anthropic Skills**](https://github.com/anthropics/skills)，`skills/frontend-design`；按前端安装锁的提交与内容摘要独立恢复 |
-| [ui-ux-pro-max](../ui-ux-pro-max/SKILL.md) | 跨端 UI／UX、设计系统与栈专项数据 | [**UI UX Pro Max**](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)，`.claude/skills/ui-ux-pro-max`；按锁定提交恢复完整数据与脚本，入口采用同提交的官方 [**Codex**](https://openai.com/codex) 全局模板 |
-| [impeccable](../impeccable/SKILL.md) | 界面设计、精修与 Web／原生评审 | [**Impeccable**](https://github.com/pbakaus/impeccable)，`.agents/skills/impeccable`；按前端安装锁恢复完整目录，配套引擎依目标系统／架构核验 |
-| [web-design-guidelines](../web-design-guidelines/SKILL.md) | Web 规范与无障碍审查 | [**Vercel Agent Skills**](https://github.com/vercel-labs/agent-skills)，`skills/web-design-guidelines`；入口按锁恢复，审查规则按锁中的 `remoteRules` 及 Skill 指令联网获取，入口固定提交不代表远端规则固定 |
-| [motion-design](../motion-design/SKILL.md) | 动效、缓动与编排 | [**LottieFiles Motion Design Skill**](https://github.com/LottieFiles/motion-design-skill)，`skills/motion-design`；现有完整目录由 [**JobsSkills**](https://github.com/JobsKits/JobsSkills) 跟踪，随仓恢复，版本依据 Skill 元数据与现用公约 |
+| [frontend-design](../../../frontend-design/SKILL.md) | 视觉方向、字体、配色与构图 | [**Anthropic Skills**](https://github.com/anthropics/skills)，`skills/frontend-design`；按前端安装锁的提交与内容摘要独立恢复 |
+| [ui-ux-pro-max](../../../ui-ux-pro-max/SKILL.md) | 跨端 UI／UX、设计系统与栈专项数据 | [**UI UX Pro Max**](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)，`.claude/skills/ui-ux-pro-max`；按锁定提交恢复完整数据与脚本，入口采用同提交的官方 [**Codex**](https://openai.com/codex) 全局模板 |
+| [impeccable](../../../impeccable/SKILL.md) | 界面设计、精修与 Web／原生评审 | [**Impeccable**](https://github.com/pbakaus/impeccable)，`.agents/skills/impeccable`；按前端安装锁恢复完整目录，配套引擎依目标系统／架构核验 |
+| [web-design-guidelines](../../../web-design-guidelines/SKILL.md) | Web 规范与无障碍审查 | [**Vercel Agent Skills**](https://github.com/vercel-labs/agent-skills)，`skills/web-design-guidelines`；入口按锁恢复，审查规则按锁中的 `remoteRules` 及 Skill 指令联网获取，入口固定提交不代表远端规则固定 |
+| [motion-design](../../../motion-design/SKILL.md) | 动效、缓动与编排 | [**LottieFiles Motion Design Skill**](https://github.com/LottieFiles/motion-design-skill)，`skills/motion-design`；现有完整目录由 [**JobsSkills**](https://github.com/JobsKits/JobsSkills) 跟踪，随仓恢复，版本依据 Skill 元数据与现用公约 |
 
 前四项是被 `.gitignore` 精确排除的外部实体目录，单独拉取 JobsSkills 不会生成它们；锁文件已随仓跟踪。Impeccable 的 Skill 版本与引擎版本是两层依据，不能混写；换机不照搬原机器的二进制、自动 hooks 或连接配置。
 
@@ -63,6 +63,6 @@
 - 根据前端安装锁的 `repo`、`sourcePath`、`commit`、`contentSha256` 和模板依据独立恢复四项实体；保留数据、脚本、参考资料及许可。平台引擎另按目标系统／架构校验官方来源和摘要，记录与旧平台的合理差异，不能为了目录哈希一致运行旧架构二进制。已跟踪的 `motion-design` 随仓恢复后核对元数据及目录完整性。
 - 插件通过目标机器当前 Codex 的插件管理按插件名与来源市场恢复，核对实际安装／启用资料及当前可用工具／Skill。需要服务连接的重新由本人授权；不复制旧机器缓存、Cookie、Token 或连接凭据。插件未启用、工具不可用、只有残留缓存分别记录，不能标作已恢复。
 - 核对 Skill 可读取、引用资源存在、数据／检索脚本和所需平台引擎可用；仅在会话已有授权内恢复环境。缺项如实记录，继续不依赖该项的工作，不静默降级后宣称已按该 Skill 完成。环境平行指规则、来源和版本依据可复现，目标系统路径和平台二进制仍须在本机解析与复检。
-- 实际项目的采用记录填写[评审模板](./项目需求与开发评审模板.md#frontend)；换机恢复结果、缺项和验证边界有依据。本文记录恢复办法，不意味着本次已执行安装、拉取、启用或发布。
+- 实际项目的采用记录填写[评审模板](./前端需求与评审模板.md#frontend)；换机恢复结果、缺项和验证边界有依据。本文记录恢复办法，不意味着本次已执行安装、拉取、启用或发布。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

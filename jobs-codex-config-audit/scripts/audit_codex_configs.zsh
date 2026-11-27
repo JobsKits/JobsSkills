@@ -10,7 +10,7 @@ setopt NO_NOMATCH
 
 SCRIPT_PATH="${0:A}"
 SCRIPT_DIR="${SCRIPT_PATH:h}"
-DEFAULT_CONFIG_ROOT="/Users/jobs/Documents/Github/JobsGenesis/JobsConfigOS/💻JobsCodexConfigs"
+DEFAULT_CONFIG_ROOT="/Users/jobs/Documents/Github/JobsGenesis/JobsConfigOS/【MacOS】💻JobsCodexConfigs"
 CONFIG_ROOT="${1:-${DEFAULT_CONFIG_ROOT}}"
 SKILLS_SOURCE="${2:-${HOME}/.agents/skills}"
 AGENTS_SOURCE="${CONFIG_ROOT}/AGENTS.md"

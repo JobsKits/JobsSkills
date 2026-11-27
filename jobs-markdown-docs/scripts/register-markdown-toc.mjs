@@ -59,7 +59,34 @@ function atomicWrite(file, data, mode = 0o600) {
   fs.renameSync(temporary, file);
 }
 
-function checkExistingDriver(root, converter, target, base) {
+// Use a known stable launcher only when it resolves to this exact Node executable.
+function persistentNodeExecutable(executable = process.execPath, platform = process.platform, environment = process.env) {
+  const candidates = [];
+  const hostPath = platform === 'win32' ? path.win32 : path.posix;
+  if (platform === 'win32') {
+    const locations = [[environment.NVM_SYMLINK, 'node.exe'],
+      [environment.ProgramW6432, 'nodejs', 'node.exe'], [environment.ProgramFiles, 'nodejs', 'node.exe']];
+    for (const [directory, ...suffix] of locations) {
+      if (directory && hostPath.parse(directory).root.length > 1) candidates.push(hostPath.join(directory, ...suffix));
+    }
+  } else {
+    const keg = executable.match(/^(.*)\/Cellar\/(node(?:@[0-9]+)?)\/[^/]+\/bin\/node$/);
+    if (keg) {
+      const [, prefix, formula] = keg;
+      candidates.push(hostPath.join(prefix, 'opt', formula, 'bin', 'node'));
+      if (formula === 'node') candidates.push(hostPath.join(prefix, 'bin', 'node'));
+    }
+  }
+  const resolved = fs.realpathSync(executable);
+  for (const candidate of candidates) {
+    try {
+      if (fs.realpathSync(candidate) === resolved) return candidate;
+    } catch { /* The stable launcher may not be installed. */ }
+  }
+  return executable;
+}
+
+function checkExistingDriver(root, converter, target, base, node) {
   const options = target ? { cwd: root, env: { ...process.env, GIT_CONFIG_GLOBAL: target, GIT_CONFIG_NOSYSTEM: '1' } } : { cwd: root };
   if (git(['config', '--get', `filter.${DRIVER}.process`], options, [0, 1]).status === 0) throw new Error(`存在优先 process 驱动，保留现场：${root}`);
   const stateFile = path.resolve(root, git(['rev-parse', '--git-path', 'jobs-markdown-toc.json'], { cwd: root }).stdout.trim());
@@ -69,10 +96,10 @@ function checkExistingDriver(root, converter, target, base) {
     const commands = git(['config', '--null', '--get-all', key], options, [0, 1]).stdout.split('\0').slice(0, -1);
     for (const command of commands) {
       if (state?.version === 1 && state.installed?.[key]?.includes(command)) continue;
-      const prefix = `${quote(process.execPath)} `;
+      const prefix = [node, process.execPath].map(executable => `${quote(executable)} `).find(value => command.startsWith(value));
       const suffix = ` ${mode}`;
       let trusted = false;
-      if (command.startsWith(prefix) && command.endsWith(suffix)) {
+      if (prefix && command.endsWith(suffix)) {
         const quoted = command.slice(prefix.length, -suffix.length);
         const file = quoted.slice(1, -1).replaceAll("'\\''", "'");
         if (quoted === quote(file) && [base, path.join(os.homedir(), '.local/share/jobs-markdown-toc')].some(directory => within(directory, file)) && fs.existsSync(file)) {
@@ -85,6 +112,7 @@ function checkExistingDriver(root, converter, target, base) {
 }
 
 function plan(inventories, converter, target, base) {
+  const node = persistentNodeExecutable();
   const roots = new Set();
   for (const file of inventories) {
     const inventory = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -103,7 +131,7 @@ function plan(inventories, converter, target, base) {
   for (const root of [...roots].sort()) {
     if (fs.realpathSync(git(['rev-parse', '--show-toplevel'], { cwd: root }).stdout.trim()) !== root) throw new Error('清单 Git 根不匹配。');
     if (hash(fs.readFileSync(path.join(root, '.jobs-markdown-toc/MarkdownToc.mjs'))) !== hash(converter)) throw new Error(`仓库尚未部署标准转换器：${root}`);
-    checkExistingDriver(root, converter, target, base);
+    checkExistingDriver(root, converter, target, base, node);
     const raw = git(['config', '--local', '--null', '--get-regexp', '^remote\\..*\\.url$'], { cwd: root }, [0, 1]).stdout;
     const urls = raw.split('\0').filter(Boolean).map(record => record.slice(record.indexOf('\n') + 1));
     const remotePatterns = [...new Set(urls.flatMap(exactRemotePatterns))].sort();
@@ -112,11 +140,11 @@ function plan(inventories, converter, target, base) {
   }
   const sorted = [...patterns].sort();
   if (!sorted.length) throw new Error('没有可登记的精确远端。');
-  const id = hash(JSON.stringify({ patterns: sorted, converter: hash(converter), node: process.execPath, target })).slice(0, 20);
+  const id = hash(JSON.stringify({ patterns: sorted, converter: hash(converter), node, target })).slice(0, 20);
   const runtime = path.join(base, id);
   const config = path.join(runtime, 'driver.gitconfig');
   return { version: 1, id, runtime, config, statePath: path.join(runtime, 'state.json'), target,
-    converterHash: hash(converter), node: process.execPath, patterns: sorted,
+    converterHash: hash(converter), node, patterns: sorted,
     keys: sorted.map(pattern => `includeIf.hasconfig:remote.*.url:${pattern}.path`), repositories };
 }
 
@@ -136,7 +164,7 @@ function install(record, converter) {
   const converterPath = path.join(record.runtime, 'MarkdownToc.mjs');
   atomicWrite(converterPath, converter);
   atomicWrite(path.join(record.runtime, 'register-markdown-toc.mjs'), fs.readFileSync(SELF));
-  const command = `${quote(process.execPath)} ${quote(fs.realpathSync(converterPath))}`;
+  const command = `${quote(record.node)} ${quote(fs.realpathSync(converterPath))}`;
   const temporary = `${record.config}.new`;
   fs.writeFileSync(temporary, '');
   for (const [key, value] of Object.entries({ clean: `${command} clean`, smudge: `${command} smudge`, required: 'true' })) {

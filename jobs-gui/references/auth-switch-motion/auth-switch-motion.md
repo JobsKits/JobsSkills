@@ -1,12 +1,3 @@
----
-name: jobs-auth-switch-motion
-description: >
-  蒸馏 JobsAppDoor-1 和 JobsAppDoor-2 的注册/登录切换动画。Use when Codex needs to create,
-  rebuild, port, or describe an auth screen where login and register switch with the same motion
-  language: side-rail morphing panel, separate-card slide transition, entrance pop, keyboard lift,
-  iOS UIKit/SwiftUI/web animation equivalents, or Jobs 登录注册切换动效复刻。
----
-
 # Jobs Auth Switch Motion
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
@@ -41,13 +32,13 @@ description: >
 
 ## 🔥 <span id="前言">前言</span>
 
-> 本技能用于蒸馏 JobsAppDoor 登录 / 注册切换动效。重点保留运动骨架、状态关系、节奏和层级，不复刻旧界面的视觉包袱。
+> 本篇用于创建、迁移或复现 JobsAppDoor-1／JobsAppDoor-2 的登录与注册切换动效。重点保留运动骨架、状态关系、节奏和层级，不复刻旧界面的视觉包袱。
 
 ## 一、<span id="core-goals">核心目标</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 新建一套登录/注册 UI 时，不要复刻旧界面外观；只复刻动画骨架、状态关系、节奏和层级运动。先做干净的新 UI，再把下面两种动效配方之一套上去。
 
-- 绘制、复刻或修改 [**iOS**](https://developer.apple.com/ios/) 登录 / 注册页面前，必须读取并执行 [iOS 主题对比共同规范](../jobs-swift/references/ios-theme-contrast.md)；白天浅底深字、黑夜深底浅字，副标题弱于主标题但保持可读。输入文字、占位、辅助说明、切换栏及提交按钮都按各自实际背景检查，验收覆盖两套认证状态与三态主题的稳定展示态。
+- 绘制、复刻或修改 [**iOS**](https://developer.apple.com/ios/) 登录 / 注册页面前，必须读取并执行 [iOS 主题对比共同规范](../ios-theme-contrast.md)。输入文字、占位、辅助说明、切换栏及提交按钮都按各自实际背景检查，验收覆盖两套认证状态与三态主题的稳定展示态。
 
 ## 二、<span id="mode-selection">模式选择</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

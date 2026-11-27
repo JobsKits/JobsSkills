@@ -1,6 +1,6 @@
 ---
 name: jobs-objective-c-pods
-description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创建工厂、系统 API 的 JobsMake/JobsOCDSL 封装、Xcode CodeSnippets 对齐、本地 Pods、Core/Support/Resource、头文件引用、Pod 拆分、JobsDefineProperty、JobsModelDSL、JobsBlock、import 排序或 Xcode Markdown 引用时使用。
+description: 当任务涉及 Objective-C 语法、系统类创建工厂、本地 Pods、Core/Support/Resource、OC 版 JobsByPods 到 JobsProds 的同步、Pod 拆分、JobsDefineProperty、JobsOCDSL、JobsModelDSL、JobsBlock、import 排序或 Xcode Markdown 引用时使用。
 ---
 
 # Jobs [**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) 与本地 [**Pods**](https://cocoapods.org/) 工程规范
@@ -17,7 +17,7 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
   - [1.1、工程背景与目录边界](#project-boundaries)
   - [1.2、文件组织与类边界](#file-organization)
     - [1.2.1、switch / case 分支注释](#switch-case-comments)
-    - [1.2.2、主工程图片与占位文件](#application-images-and-placeholders)
+    - [1.2.2、工程占位文件](#xcode-git-placeholder)
   - [1.3、Core / Support 文件夹职责](#core-support-boundaries)
   - [1.4、头文件引用边界](#header-boundaries)
   - [1.5、本地 Pod 拆分策略](#pod-splitting)
@@ -29,11 +29,6 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
   - [1.9、可读性优先的提行与缩进](#readable-layout)
   - [1.10、Jobs DSL 总体思想](#dsl-principles)
     - [1.10.1、0 / 1 入参功能方法统一 Block 化](#functional-block-apis)
-    - [1.10.2、JobsOCDSL 链式调用顺序](#dsl-call-order)
-    - [1.10.3、JobsMake + JobsOCDSL UI 创建公约](#ui-creation)
-    - [1.10.4、Masonry 强制布局、无警告约束与临时布局阶段](#masonry-layout)
-    - [1.10.5、图标资源规则](#icon-resources)
-    - [1.10.6、iOS 文字与背景对比、主副标题层级](#ios-theme-contrast)
   - [1.11、\*.h 头文件 #import 排序](#header-import-order)
   - [1.12、Xcode 工程里的 Markdown 文档引用](#xcode-markdown)
   - [1.13、安装与构建挂载脚本的 README 同步](#build-script-readme-sync)
@@ -47,12 +42,13 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
 
 > 本技能由 `💻JobsCodexConfigs/AGENTS.md` 拆分而来，保留原有 Jobs 工作规范。只有当前任务命中本技能描述时才加载本文件，避免把所有细则长期塞进全局上下文。
 
+涉及界面实现时，加载 [Objective-C GUI 实现规范](../jobs-gui/references/platforms/objective-c.md)。
+
 ## 一、<span id="objective-c-local-pods">[**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) / 本地 Pods 工程规范</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 ### 1.1、<span id="project-boundaries">工程背景与目录边界</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - 本规范默认服务 Jobs 的 [**OC**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) 工程，尤其是把原工程里的本地代码逐步提取为本地管理 Pods 的场景。
-- 从零启动或重建 OC 原生 iOS 项目时，读取[原生工程蓝本与专项要求](../jobs-software-project/软件项目开发与交付规范.md#ios-native-baseline)，以 OC 新工程为蓝本，优先复用 JobsByPods；布局用 Masonry，业务网络用 YTKNetwork 及蓝本 Jobs 封装。前端路线尚未确认或仍在需求补填阶段时，先按 [jobs-software-project](../jobs-software-project/SKILL.md)询问选型并生成留白／标红文档。普通局部修改不据此重建工程，其余 DSL、Podfile 和挂载细节继续按本技能及 jobs-podspec 执行。
 - 涉及 <u>[**Swift**](https://www.swift.org/)</u> 基础工程、OC 新工程或 OC 老工程时，必须先读取同目录附件 [项目路径与同步映射](./项目路径与同步映射.md#ios-project-roots)，定位工程并执行其中的新旧工程映射、双侧同步和集成形态例外；不能因只点名单侧而跳过另一侧。
 - OC 新项目里“Jobs 自己写的代码”定义为主工程 + `JobsByPods/` 下 Jobs 自建本地 Pods；排除根目录 `Pods/`、`JobsByPods/ManualByOCPods@Pods/` 和确认的外援第三方源码。扫描、批改、回归和编译都按这个边界执行。
 - OC 修改前必须确认文件所有权：标准 Jobs 文件头、仓库历史或用户明确指定可以作为 Jobs 自有 / 已接管维护的依据，仅有 `Jobs*` 目录名或位于本地 Pod 内不能单独证明所有权。批处理脚本统一检查源码前 100 行：必须存在 `Created by Jobs`，同时出现其它 `Created by` 或非 Jobs `Copyright` 就排除；`.m` / `.mm` 存在同名头时还要联查头文件所有权，防止只改到被换过文件头的外援实现。文件头、版权、路径或上游来源显示为他人编写的 Pod 源码、供应商源码、生成代码一律不改；所有权不明确时先排除并报告，只有用户明确点名授权后才处理。该边界同时覆盖 OC 新工程和 OC 老工程，脚本复用 `scripts/jobs_oc_ownership.rb`，不得各写一套宽松判定。
@@ -81,10 +77,8 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
 ### 1.2、<span id="file-organization">文件组织与类边界</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - 默认坚持“一个文件一个类”。除非是 `NS_INLINE`、小型 `typedef`、私有枚举、协议声明、极短生命周期的匿名 category，或者确实必须和主类共生的编译期兼容声明，否则不要把多个 `@interface` / `@implementation` 写进同一个 `.h` / `.m` 文件。
-- 控制器文件尤其不能顺手塞 model、cell、view、helper class。发现 `ViewController*.m`、`*VC.m`、`*Cell.m` 里混入独立类时，优先拆成独立的 `类名.h/.m`，并按真实职责放到同目录或 `Model` / `View` / `Cell` 子目录，再由调用方 `#import` 引用。
 - 拆出来的类必须使用真实类名文件名、完整 Jobs 文件头、独立 `@interface` / `@implementation`，公开 API 放 `.h`，实现细节留 `.m`。不要为了省事写在调用方 `.m` 顶部形成“局部类”。
 - Jobs 自维护 OC 源码的每组 `*.h` / `*.m` / `*.mm` 必须按完整基名建同名文件夹统一管理，同一组文件放在同一个文件夹内；分类保留 `+Category` 全名。此约定覆盖新旧主工程、Demo、测试支持及本地 Pod 的 `Core` / `Support`，不能因同层只有一组而平铺；Pod 根聚合头仍按下文入口头规则放置。
-- 应用 Demo 统一放在主工程既有“业务逻辑 / 功能模块”下，功能目录使用 `Demo@功能名`；同一 Demo 内的控制器、模型、视图和辅助类继续按各自完整基名包装，不把 Demo 或其配套类散放在仓库根目录。OC 新旧工程的确切落点与已点名模块见[项目路径与同步映射](./项目路径与同步映射.md#oc-project-sync)。
 - 新增、移动或重命名 [**Xcode**](https://developer.apple.com/xcode) 主工程源码时，必须同步检查并更新 `*.xcodeproj/project.pbxproj` 的文件引用、Build Phases、文件同步组的例外清单与 target membership；属于本地 Pod 时，按 Pod 目录、podspec、README 和 `pod install` 规则处理。迁移后核对真实文件存在、旧引用已清理且编译归属保持正确；不能只改磁盘或只改虚拟组，也不能长期用 `Recovered References`、`Jobs Stability Support` 等临时根组代替按职责归档。
 - Jobs 自建 Pod 的磁盘根目录统一为 `Pod名@Pods`：`Core` 必须存在，`Support` / `Resource` 按需创建，不强制空目录；入口头、podspec、README、LICENSE 放在根目录，不放进 `Core` / `Resource`。[**CocoaPods**](https://cocoapods.org/) 的 `Development Pods > Pod名` 只是展示分组，不能当成真实资源目录。
 - `Core` 只放代码，同样执行上述完整基名目录规则。例如 `Core/JobsFuseAnimation/JobsFuseOuterRingConfig/JobsFuseOuterRingConfig.h` 和 `Core/JobsFuseAnimation/UIView+JobsFuseAnimation/UIView+JobsFuseAnimation.h`。
@@ -107,11 +101,8 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
   }
   ```
 
-#### 1.2.2、<span id="application-images-and-placeholders">主工程图片与占位文件</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+#### 1.2.2、<span id="xcode-git-placeholder">工程占位文件</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- OC 新旧主工程中，参与 App 打包的图片及其图片资源容器统一归入 `libs`；两侧实际目录按[项目路径与同步映射](./项目路径与同步映射.md#oc-project-sync)定位。以新工程的目录名称和相对位置对齐老工程，先核对对应内容再移动，不复制覆盖已有改动；迁移须同步工程引用、构建配置、脚本、文档链接与图片加载路径，保留资源内容和名称。
-- 主工程 `libs` 以外的图片仅可作为说明或设计参考显示在 Xcode 导航中，不得属于任何 target，也不得进入 `Resources`、`Copy Files` 或其它构建阶段；例如 `Demo@发帖功能/发帖.png`。检查须覆盖大小写不同的图片扩展名、图片资源容器、文件同步组自动成员，以及目录或 bundle 复制时间接带入的图片；不能只删除显式 `PBXBuildFile`。运行时确实使用的图片先迁入 `libs` 并同步调用方，不能为清零而删掉有效资源。
-- 上述 `libs` 图片归档限制不适用于 Pod 自己的资源；Pod 仍按 `Core` / `Support` / `Resource` 和 podspec 资源声明管理，不移动或排除其合法资源。
 - `.gitkeep` 仅用于 Git 空目录占位，不得显示在 Xcode 导航中，不得成为文件引用、target 成员或进入任何构建、资源复制及打包阶段；文件同步组也须检查实际展示与自动成员。非空目录中的冗余占位可在确认后清除，仍需保留的空目录不得为隐藏文件而丢失；不得修改第三方或生成工程来处理自有工程占位。完成后核对工程引用、构建资源清单和 App 包，不能把“未显式引用”当成已经排除。
 
 ### 1.3、<span id="core-support-boundaries">`Core` / `Support` 文件夹职责</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
@@ -165,14 +156,12 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
 - 一个文件只办一件事。遇到历史代码在 `类名+Category.h/.m` 里顺手定义主类、兼容空类、记录类、配置类等独立类型时，必须拆到独立的 `类名.h/.m` 文件；category 文件只保留 category 职责。为防止旧代码或外部库重复定义，兼容类声明和空实现默认用 `#ifndef` 宏保护。
 - 批量修改后，如果用户指出一个具体文件的问题，默认按同一套批量规则做全局回归扫描。只要该问题可能由统一脚本、统一替换、统一 import 规则造成，就不能只修被点名文件，要在同一覆盖范围内找同类问题并同步修正。
 - 但凡修改本地 Pod，不管是新增、删除、重命名、调整 `Core` / `Support`、公开 API、入口头、资源、podspec、`Podfile.deps` 还是依赖关系，都必须扫描整个归属工程里使用到这个 Pod 的代码并同步更新。扫描范围至少包括主工程源码、Demo 入口、`#import` / 聚合头引用、其它 Pod 的 podspec 依赖、`Podfile` / `Podfile.deps`、README / 技术文档和脚本中的 Pod 名；不能只改 `Pod名@Pods` 目录。`Pods/`、`Podfile.lock`、`PodspecDependencyReport` 等生成物如果本轮没有执行生成流程，不手工硬改，但最终必须明确标出仍需刷新。
+- 变更 OC 版 `JobsByPods` 的 Jobs 自建 Pod，或在 OC 老工程变更该 Pod 的对应能力时，必须在同一任务执行[共享依赖变更与 JobsProds 同步](./项目路径与同步映射.md#jobsprods-shared-dependencies)，同步所有实际消费方。
 - 每次新增、删除或调整 Pod 依赖，都要同步检查直接依赖和第二层以下间接依赖。不要只看当前 podspec 里写了什么，还要看它依赖的 Pod 又依赖了谁。
 - 严禁用“互相依赖”解决编译问题。出现循环依赖时，要把公共部分下沉到更底层 Pod，或把内部实现移动到 `Support`，而不是继续堆 `dependency`。
 - 调整本地管理的子 Pod、`Podfile`、`Podfile.deps`、`JobsPodspecKit.rb` 或 `post_install` / `post_integrate` 逻辑后，不能只以 `pod install` 不报错作为完成标准。必须额外确认 `Pods/Pods.xcodeproj` 能被 `xcodeproj` 正常打开、`PBXProject` 根对象没有被新文件引用覆盖、`xcodebuild -workspace ... -list` 能列出目标 Pod scheme，并且 Xcode 左侧 `Development Pods > Pod名` 能展开到 `Core` / `Support` / `Pod` / `Support Files` 等真实子项。
 - 如果 Xcode 左侧能看到 Pod 名但点击后没有子项，优先怀疑 Pods 工程文件被脚本写坏或 UUID 冲突，而不是怀疑 CocoaPods 没装成功。重点检查 `Podfile` 里手动给 `Pods.xcodeproj` 增加文件引用、移动 group、固定 UUID、补 `Podfile.deps` / 报告文件引用等逻辑；这类增强只能做展示辅助，失败或冲突时应跳过，不能破坏 CocoaPods 生成的 `PBXProject`、root group 和 Development Pods 树。
 - 本地子 Pod 的可用性回归至少覆盖三步：`pod install --no-repo-update`、`ruby -rxcodeproj -e 'p = Xcodeproj::Project.open("Pods/Pods.xcodeproj"); puts [p.root_object.isa, p.targets.map(&:name).grep(/Pod名/)].inspect'`、`xcodebuild -workspace 工程.xcworkspace -scheme Pod名 -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build`。如果改动会影响主 App Demo，还要编译主 App scheme。
-- Demo 分类或主工程分类不要把试验能力全局污染到所有基础控件。尤其是 `UITableView` / `UICollectionView` 的 `reloadData` swizzle，禁止在分类 `+initialize` 里用 `self` 做交换；要么显式 opt-in，要么在 `+load` 中固定基类并 `dispatch_once` 交换一次，且默认状态必须 no-op。否则新 Pod 的普通 table 也会被 Demo 分类截获，出现点击进入二级页后崩溃、野指针或空数据视图误插入。
-- `reloadData` swizzle 必须考虑重入保护。`UITableView` / `UICollectionView` 原始 `reloadData` 可能在 `layoutSubviews`、索引刷新、约束更新或第三方刷新回调里再次触发 `reloadData`；如果 swizzle 方法里直接 `[self jobsReloadData]` 而没有 associated flag 防重入，容易形成 `reloadData -> jobsReloadData -> layoutSubviews -> reloadData` 的递归，最终 `EXC_BAD_ACCESS` 或栈溢出。
-- `UITableViewDataSource` / `UITableViewDelegate` 回调里不要为了比较来源而调用 `self.tableView` 这类懒加载 getter。尤其是在懒加载闭包中刚创建 table、尚未赋值给 ivar 时，系统可能立即回调 `sectionIndexTitlesForTableView:`、`heightForHeaderInSection:` 等方法；这时再进 getter 会重复创建 table。应使用 `_tableView` 这类 ivar 做身份比较，避免懒加载重入。
 
 #### 1.5.1、<span id="property-macros">`JobsDefineProperty.h` 属性宏覆盖</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -221,6 +210,8 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
 - 能在 Shell 里稳定完成的路径处理、文件扫描、日志输出、交互确认，不要强行换语言。能在 Ruby 里直接读 podspec / Podfile / CocoaPods 上下文的，不要绕远路。
 - 脚本仍然遵守本文 `二、MacOS Shell 脚本` 的基座规则：`# shell: zsh`、路径变量、彩色日志、README 阻塞、防误触、`main "$@"`、危险操作 `YES` 确认、静态检查。
 - OC 项目的 `Podfile.deps` 只维护 `pod` 依赖定义，不直接执行外部脚本；外部脚本统一由 `Podfile` 调用，并且必须具备“脚本不存在就跳过、不影响 `pod install` 主流程”的保护。
+- OC 新旧工程及 JobsProds 的 `Podfile` / `Podfile.deps` 依赖排版执行[依赖选项列对齐](../jobs-podspec/SKILL.md#podfile-option-alignment)。
+- OC 新旧及 JobsProds 的 iOS 工程遵循 [Pod 依赖版本策略](../jobs-podspec/SKILL.md#pod-version-policy)。仍调用旧 Objective-C Lottie API 的工程按实际兼容边界保留必要版本约束。
 - 采用或调整 `Podfile` / `Podfile.deps` 解耦时，必须加载 [jobs-podspec 的解耦、展示与脚本边界](../jobs-podspec/SKILL.md) 1.6.1 节，执行逐条依赖声明、Xcode 红钻引用态与工程完整性的共同验收。
 - `Podfile` 中所有 `ScriptsByPods`、`.command`、`.sh`、`.rb` 脚本调用，以及 `load` 外部 Ruby 文件，都按可选增强处理：脚本缺失、`chmod +x` 失败、脚本执行失败时只打印告警并返回，不用 `raise` 中断。除非用户明确指定强制门禁，否则依赖报告、[**CodeGraph**](https://github.com/colbymchenry/codegraph) 等 post-install 脚本都不能阻塞主流程。
 
@@ -280,28 +271,23 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
 
 ### 1.10、<span id="dsl-principles">Jobs DSL 总体思想</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- Jobs 的 OC / Swift DSL 本质是一套命名和调用思想：用点语法 + 链式语法让对象从创建、配置、事件、装配到布局尽量一路设置下去，减少散落赋值和割裂的中间变量。
+- Jobs 的 OC / Swift DSL 本质是一套命名和调用思想：用点语法 + 链式语法让对象从创建、配置到调用尽量一路设置下去，减少散落赋值和割裂的中间变量。
 - `JobsMakes`、`JobsOCDSL`、`JobsModelDSL` 及相关自建 Pod 里的当前实现是 OC Jobs API 的唯一权威源；公共 CodeSnippets 只是辅助使用记录，不能反过来定义 API。写代码前先核对封装实现，再参考代码块；两者冲突时以最新封装为准，并反哺修正代码块。
-- Jobs 自维护的上层 OC 代码不直接调用已纳入 Jobs 封装体系的系统 API：创建走 `JobsMake`，属性/方法走 `JobsOCDSL` / `JobsModelDSL`，Block 走 `JobsBlock`，事件、装配、布局走已有 Jobs 入口。发现系统 API 还没有对应封装时，先在正确的自建 Pod / 类型层补齐封装，再回到调用方落地，不把裸调用当成长期兼容方案。
+- Jobs 自维护的上层 OC 代码不直接调用已纳入 Jobs 封装体系的系统 API：创建走 `JobsMake`，属性/方法走 `JobsOCDSL` / `JobsModelDSL`，Block 走 `JobsBlock`。发现系统 API 还没有对应封装时，先在正确的自建 Pod / 类型层补齐封装，再回到调用方落地，不把裸调用当成长期兼容方案。
 - Jobs 自维护调用方创建任何 [**Apple**](https://www.apple.com/) 系统类时都必须先进入 Jobs 创建 DSL，不以“这个类型还没有封装”为由保留 `Type.new`、`[Type new]`、`Type.alloc.init` 或 `[[Type alloc] init...]`。无入参构造复用或补齐 `jobsMakeType(^(Type *object) { ... })` 一类“创建对象 + 配置 Block”入口；裸 `new` / `alloc-init` 只允许存在于该入口的底层实现。
 - 带初始化参数的系统类不把构造参数硬塞进通用 `jobsMakeType`。必须在真实系统类型的 Jobs 分类上提供类级 Block 初始化 DSL，按既有 `initByXxx` 语义命名，例如 `+(JobsRetNSUserActivityByNSStringBlock)initByActivityType`，调用方写 `NSUserActivity.initByActivityType(activityType)`；`[NSUserActivity.alloc initWithActivityType:activityType]` 只允许留在该类级 DSL 的实现内部。初始化完成后直接继续实例 `byXxx(...)` 链，不能再以局部变量重复起链。
 - 系统类实例创建后，当前类型自己声明的属性、0 入参实例方法和 1 入参实例方法全部使用 `JobsOCDSL`：属性写入使用 `byProperty(value)`，无入参方法使用 `byAction()`，单入参方法使用 `byAction(value)`。除查询或明确终止动作外，Block 必须返回当前具体类型以维持一镜到底；缺入口时先补真实所有者 DSL 和 `JobsBlock` typedef，再改调用方。
 - 构造审计覆盖 OC 新工程 Jobs 自建 Pods 与应用层、OC 老工程 Jobs 自维护主工程和全部 Demo；排除 `Pods/`、`ManualByOCPods@Pods/`、`PodsManual/`、生成代码、第三方和所有权不明源码。`[super init...]` / `[self init...]`、初始化方法实现本身、系统固定生命周期、系统回调已经交付的实例，以及 Jobs 创建 DSL / 工厂的底层实现属于明确边界，不得机械替换。
 - 全量构造审计运行 `scripts/audit_oc_system_class_construction.rb --sdk-root "$(xcrun --sdk iphonesimulator --show-sdk-path)" <OC 新 Pods 与应用根...> <OC 老工程根...>`；输出的 `zero-argument` 必须进入 `jobsMakeType(config Block)`，`parameterized` 必须进入真实类型 `initByXxx(arguments)`。`factory_hits` 只统计工厂底层允许保留的原生构造，不能拿它抵消调用方 `issues`；最终要求调用方 `issues=0`。
 - 对已经能看到 `JobsMakes` 且已有明确类型工厂的无参构造，可先运行 `scripts/migrate_oc_zero_argument_system_construction.rb <源码根...>` 干跑，再加 `--apply`；脚本只迁移白名单类型，不猜测带参初始化器，也不跨 Pod 自动补依赖。应用后必须二次干跑到 `replacements=0`，再由编译器核对 Block 参数类型和公开头可见性；能把后续配置并入创建 Block 时，继续人工收成同一 Block 内的一条 `byXxx` 链。
-- 当前真实归属要分清：`jobsMakeView`、`jobsMakeLabel`、`jobsMakeImageView`、`jobsMakeTextField`、`jobsMakeCollectionView`、`jobsMakeScrollView` 等通用工厂位于 `JobsMakes`；`jobsMakeButton`、`UIButton.jobsInit()` 与 `jobsResetBtn*` 跨新旧按钮管线入口当前由 `JobsByOCPods` 的 `UIButton+SimplyMake` / `UIButton+UI` 承接，不得误写成 `JobsMakes` 已经导出按钮工厂。
-- 值类型、路径、动画和静态构造同样受封装规则约束：字体走 `JobsOCDefs` 的 `UIFontSystemFontOfSize`、`UIFontSystemFontOfSizeAndWeight`、`UIFontWeight*Size`、`UIFontMonospaced*Size`；颜色走 `RGB_COLOR` / `RGBA_COLOR` / `jobsMakeCor2` 等当前封装；贝塞尔路径走 `jobsMakeBezierPath` 或 `UIBezierPath.byBezierPathWithRect/OvalInRect/CGPath/RoundedRect/RoundedCorners/ArcCenter`；视图动画与转场走 `UIView.jobsAnimate/jobsAnimateWithCompletion/jobsAnimateWithOptions/jobsAnimateWithSpring/jobsTransition/jobsTransitionFromViewToView`。调用方不得因这些 API 是类方法或值工厂就继续直调 [**UIKit**](https://developer.apple.com/documentation/uikit)。
-- `JobsMakes` 当前还负责 `jobsMakeAction`、`jobsMakeMenu`、`jobsMakeMenuByConfiguration`、`jobsMakeContextMenuConfiguration`、`jobsMakeNib`、`jobsMakeBarButtonItemByTitle/ByImage/BySystemItem`、`jobsMakeImage` 等静态构造入口；空贝塞尔路径使用 `jobsMakeBezierPath(nil)`。新增或升级工厂时，以公开头真实签名为准，同时更新直接依赖、README 和 CodeSnippets。
-- `UIButton+SimplyMake` / `UIButton+UI` / `UIButton+UIControlState` 在部分 Pod 的 `Support` 中仍有历史副本时，以 `JobsByOCPods/Core/UIKit/UIButton` 当前实现核对 API；canonical 新增、修正按钮 API 时，所有仍参与编译的 Support 副本必须同步并做接口 / 行为对齐，但调用方不得绕过聚合头直接引用私有 `Support`。轻量 Pod 若因循环依赖不能直接依赖 canonical、但已安全依赖 `JobsBaseUI`，可通过其公开聚合头使用 `jobsMakeBaseButton` 并继续用 `JobsOCDSL` 配置；若必须保留 `jobsResetBtn*` 的跨管线语义，则先下沉 / 统一导出封装再调用。不允许退回 `[UIButton new]`、`buttonWithType:`、`setTitle:`、`setImage:` 等系统 API。
 - 上述限制作用于调用方；`JobsMakes` / `JobsOCDSL` / `JobsModelDSL` 等封装的底层实现为了承接系统管线可以调用系统 API，但不得从实现层反向复制裸调用到业务层。每次新写或修改 OC 代码后，都要按同一映射反扫整个 OC 自维护范围，不只修被点名文件。
 - Jobs 二次封装 API 不得因底层 Apple API 过期就机械复制 `API_DEPRECATED` / `API_DEPRECATED_WITH_REPLACEMENT` 到自己的公开声明，不得让上层调用 Jobs API 仍出现系统 deprecated 警告。在封装实现内用 `@available` 选择新 API 与旧系统回退；确实无法避免的旧 API 警告只能在最小实现语句上用 `SuppressWdeprecatedDeclarationsWarning(...)` 收口，不向调用方外溢。
 - 调用方不得围绕同一个 Jobs 封装再补 `@available` 分支、重复调新旧 API 或自行压警告；发现这类补丁时，先修正 Pod / 旧工程对应封装，再删掉上层兼容分支，并在 OC 新工程、OC 老工程与 Swift 对应封装中做同语义回归。
 - 只有 Jobs 公开 API 自身已无法维持语义、决定废弃，且已提供可用的 Jobs 替代入口时，才能对外标记 deprecated；message 必须指向 Jobs 替代 API，不能只复制 Apple 的底层提示。
 - Jobs DSL 的第一性是对系统 API 的二次封装。OC / Swift 两侧允许因语言、Block / closure、范型、可选值、返回类型等差异采用不同实现形态，但判断是否应该补 DSL 时，永远先看对应系统 API 是否属于当前类型的覆盖范围，而不是先看另一侧代码是否已经存在同形态实现。
-- DSL 命名统一使用 `by` + 首字母大写的属性名、单参数方法名或一个参数语义名。例如 `text` 对应 `byText(...)`，`font` 对应 `byFont(...)`，`addSubview:` 这类动作可按既有封装写成 `addOn(...)` / `byAddTo(...)` 等项目内统一语义。
+- DSL 命名统一使用 `by` + 首字母大写的属性名、单参数方法名或一个参数语义名。
 - 遇到 `BOOL` 属性且系统名以 `is` 开头时，DSL 名省略 `is`，例如 `isSelected` 写成 `bySelected(...)`，`isEnabled` 写成 `byEnabled(...)`，保持 Swift / OC 两侧命名平行。
-- UIKit 状态和可见性也按属性所属层收口：`UIControl` / `UIButton` 使用 `bySelected(...)`、`byEnabled(...)`、`byHighlighted(...)`，选中态切换使用 `byToggleSelected()`，状态读取使用 `jobs_isSelected` / `jobs_isEnabled` / `jobs_isHighlighted` / `jobs_effectiveState`；`UIView` / `CALayer` 使用各自的 `byHidden(...)`。系统代理已存在 Jobs DSL 时统一走 `byDelegate(...)`，例如 `UINavigationController` 与 `UNUserNotificationCenter`。`UINavigationBarAppearance`、`UITabBarAppearance` 的公共底色能力统一复用父类 `UIBarAppearance.byBackgroundColor(...)`，不在子类或调用方重复裸赋值。
-- DSL 覆盖范围不只限于 Apple 原生 API。Jobs 自建 Model、配置对象、业务基础对象也要按同一套思路封装；OC 侧重点体现在 `JobsModel` 的 `JobsModelDSL`，例如 `UIViewModel`、`UITextModel`、`UIButtonModel` 等大 Model / 子 Model 都应支持链式配置。
+- DSL 覆盖范围不只限于 Apple 原生 API。Jobs 自建 Model、配置对象、业务基础对象也要按同一套思路封装；OC 侧重点体现在 `JobsModel` 的 `JobsModelDSL`。
 - 对系统 API 进行二次封装成 JobsOCDSL 时，覆盖标准是当前类型自己声明的全部属性、0 个入参数方法、1 个入参数方法。父类已有能力放在父类 DSL，不在子类重复铺开；有返回值的方法默认也要收口为可继续链下去的主对象，除非该能力天然是查询或明确的终止动作。
 - OC 因为 Block 类型繁多，所有可复用 Block typedef 必须集中放入 `JobsBlock` 管理；新增 DSL 前先查 `JobsBlock` 是否已有可复用类型，缺失再补到合适的 `JobsBlock.h`、`ReturnByCertainParametersBlock.h` 或其它既有分类头里，不在 DSL 头文件里私自散落 typedef。
 - OC 项目里系统 API DSL 产生的相关 Block 定义全部收进 `JobsBlock`：按返回值和入参签名复用或补齐 typedef，DSL 头文件只引用既有 Block 类型，不本地声明临时 Block。
@@ -312,35 +298,19 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
 - 新增 OC DSL 时要同时考虑公开头、podspec 依赖、README 和调用方 import 边界；`JobsOCDSL` / `JobsModelDSL` 负责链式分类，`JobsBlock` 负责 Block 类型，`JobsMake` 负责创建入口，职责不能混写。
 - OC 链式 DSL 的 Block 必须返回可继续链下去的对象；除明确的终止动作外，不写只执行副作用却返回 `void` 的 DSL。Block typedef 优先返回 `__kindof 当前类 * _Nullable` 或主对象类型，方法实现里设置完属性后必须 `return self;`，否则点语法链会在这一节断掉。
 - OC / Swift 两侧面对同一个 Apple API 或同一个 Jobs 自建模型语义时，应尽量保持 DSL 名称、参数语义、调用顺序平行；发现一侧缺失时，优先补齐缺失侧，而不是在业务代码里回退到裸赋值。
-- “一镜到底”（亦称“一链到底”）覆盖 OC 应用侧所有支持 Jobs 点语法 / 链式语法的对象，包括但不限于 View、Control、Layer、Cell、Model、配置对象、请求对象和业务基础对象，不能只在 `UIButton` 上执行。在同一个 `jobsMakeXxx`、懒加载 getter、配置闭包或连续配置语义中，主对象变量名只能作为整条链的起点出现一次；后续必须继续 `.byXxx(...)`、`.jobsXxx(...)` 或其它返回当前对象的点语法，不得再出现第二段 `object.byXxx(...)`、`object.method(...)`、`object.property = ...`。
+- “一镜到底”（亦称“一链到底”）覆盖 OC 应用侧所有支持 Jobs 点语法 / 链式语法的对象，包括 Model、配置对象、请求对象和业务基础对象。在同一个 `jobsMakeXxx`、懒加载 getter、配置闭包或连续配置语义中，主对象变量名只能作为整条链的起点出现一次；后续必须继续 `.byXxx(...)`、`.jobsXxx(...)` 或其它返回当前对象的点语法，不得再出现第二段 `object.byXxx(...)`、`object.method(...)`、`object.property = ...`。
 - 子对象配置不能用 `object.child.xxx` 另起一条链。优先提供并使用 `byXxxBlock(...)` 这类回调 DSL：主链进入子对象配置 Block，子对象在 Block 内同样只出现一次，Block 结束后返回主对象继续原链。若现有 DSL 返回 `void`、降级为父类或无法从子对象回到主链，先在属性真实归属层补齐“返回当前具体对象”的 DSL 或父子对象 Block DSL，再改应用侧；不得以“API 暂时不够”为由保留多段接收者。
-- 真正的查询取值、控制流分支、系统 / 第三方回调中无法形成同一主对象链的参数，以及明确的终止动作可以独立表达；终止动作必须放在链尾。连续存在多个返回 `void` 的终止动作时，每个动作分别以真实接收者起句，例如两个 `JobsNotificationCenter.Remove(...)`，不得因视觉上想“一链到底”而把第二个动作接到第一个 `void` 返回值上。[**Masonry**](https://github.com/SnapKit/Masonry) 的 `MASConstraintMaker` 等外部构建器按其原生语义逐条约束，不为追求表面单链强行拼接。除此之外，不以视觉分组、空行、注释或对象类型不同为由拆成第二个接收者。
+- 真正的查询取值、控制流分支、系统 / 第三方回调中无法形成同一主对象链的参数，以及明确的终止动作可以独立表达；终止动作必须放在链尾。连续存在多个返回 `void` 的终止动作时，每个动作分别以真实接收者起句，例如两个 `JobsNotificationCenter.Remove(...)`，不得因视觉上想“一链到底”而把第二个动作接到第一个 `void` 返回值上。外部构建器遵循其原生语义。除此之外，不以视觉分组、空行、注释或对象类型不同为由拆成第二个接收者。
 - 全量回归时运行 `scripts/audit_oc_application_chains.rb <应用层源码目录...>`，先定位同一配置 Block 中重复起链的参数。同一 Block 参数在同一层级连续出现的、无嵌套代码块的 DSL，可先用 `scripts/collapse_oc_block_parameter_chains.rb --apply <源码目录...>` 收成一条链；但脚本只能证明语句相邻和括号平衡，不能证明 Objective-C 静态返回类型。应用前必须核对链上每个 selector 的真实返回值：子类专属 DSL 在前，会降级到父类的通用 DSL 在后；`byAdd`、`actionRetIDByGestureRecognizerBlock`、`actionObjBlock` 等返回 `void` / 固定宽类型的终止点以精确 selector 豁免，不得继续接链。禁止跨分支、嵌套 Block、异步回调或 `@jobs_weakify` / `@jobs_strongify` 生命周期边界拼链；应用后必须立即编译对应 target，以编译器暴露类型降级。收口后重跑审计并结合上述豁免逐项判断。扫描必须覆盖 OC 新工程和 OC 老工程的 Jobs 自维护应用层，排除 `Pods/`、`ManualByOCPods@Pods/`、`PodsManual/`、生成代码和他人源码；命中一种对象后继续反扫其它对象类型，不能只修用户举例的控件。
-
-  ```objc
-  button
-      .jobsResetBtnImage(normalMenuImage)
-      .selectedStateImageBy(activeMenuImage)
-      .imageForStateBy(activeMenuImage, UIControlStateSelected | UIControlStateHighlighted)
-      .byLayer(^(__kindof CALayer *layer) {
-          layer
-              .byShadowOpacity(0)
-              .byShadowRadius(0)
-              .byShadowOffset(CGSizeZero);
-      })
-      .bySize(CGSizeMake(32, 32));
-  ```
-- 父子类 DSL 调用顺序按 `1.10.2` 执行；这是编译硬约束，不是排版偏好。链条必须按静态类型从具体到通用排序：`UIButton` / `UILabel` / `UITextField` / `UITableViewCell` 等子类专属 DSL 在前，`UIControl` / `UIView` / `NSObject` 等父类通用 DSL 在后；任何返回父类的 DSL 只能放在链尾，或其后只继续调用该父类仍可见的 DSL。如果父类 DSL 会导致返回类型降级，应补充能返回主对象的 block DSL 或当前层 DSL，而不是拆成第二个接收者调用。
-- 编译出现 `Property 'xxx' not found on object of type '__kindof UIView *'`、`'__kindof UIControl *'` 或类似“子类属性在父类返回值上不可见”的错误时，第一检查项就是链式调用顺序：把报错的子类 DSL 前移到第一个返回父类的 DSL 之前，再检查中间是否混入返回其它对象、`void` 或查询值的终止动作。不得通过强转、重复起链或退回裸系统 API绕过。
-- 返回 `CGRect` / `CGPoint` / `CGSize`、标量、查询对象、其它非主接收者或 `void` 的 Block DSL 都是终止动作，必须放在链尾，不能把后续对象 DSL 接在其返回值上。需要连续修改同一对象的 frame 时，优先改用返回主对象的一次性入口，例如把 `view.resetOrigin(...).resetSize(...)` 收成 `view.byFrame(CGRectMake(...))`；确实没有等价组合语义时，分别执行终止动作，不能为了表面单链制造错误类型。
-- `CAKeyframeAnimation`、`CAShapeLayer`、手势子类等多层继承对象同样执行“最具体类型在前”：先调用 `byValues/byCalculationMode`、`byPath`、`byDirection/byRotation` 等子类 DSL，再调用 `byKeyPath/byFrame` 等中间父类 DSL，最后调用 `byDuration/byDelegate/byTarget` 等更通用 DSL。自动合链脚本不得改变这一静态类型拓扑；编译命中类型降级后，要反扫所有同类链，不只修首个文件。
-- 在本地 Pod 里写 `UITableView`、`UIButton`、`UITextField`、`UILabel` 等 JobsOCDSL 链时，编译通过不是唯一目标，还要检查链条类型是否中途被父类 DSL 降级。例如 `UITableView` 先调 `bySeparatorStyle`、`byDelegate`、`byDataSource`、`byShowsVerticalScrollIndicator` 等本层 / `UIScrollView` 层能力，再调 `byBgColor`、`addOn`、`byAdd` 等 `UIView` 层能力；不要把父类 DSL 插在中间导致后续子类 DSL 失效。
+- 链条必须按静态类型从具体到通用排序。父类共有属性放在父类 DSL，子类专属能力放在子类 DSL。返回父类的调用只能放在链尾，或继续调用该父类可见的 DSL。需保留子类能力时，在真实所有者补返回当前具体类型的入口。
+- 编译出现子类能力在父类返回值上不可见时，把子类 DSL 前移至第一个类型降级点之前，并排查查询和终止动作。不得通过强转、重复起链或回退裸系统 API 绕过。
+- 返回 `CGRect` / `CGPoint` / `CGSize`、标量、查询对象、其它非主接收者或 `void` 的 Block DSL 都是终止动作，必须放在链尾，不能把后续对象 DSL 接在其返回值上。
 - 写 DSL 示例、Xcode 代码片段和工程配置文档时，点语法以行为最小单位提行书写，方便按行删除或注释。跟在某一行 DSL 后面的解释统一用两根双斜杠 `//`；单独成行的段落说明统一用三根双斜杠 `///`。
-- 写 Objective-C 代码、DSL 示例、懒加载 getter 或常见 UI 配置前，先核对实际封装 API，再查看公共 CodeSnippets 中是否已有可复用的 Xcode 代码块；代码块未过时时，优先沿用其命名、占位符和链式组织方式。
+- 写 Objective-C 代码、DSL 示例、懒加载 getter 前，先核对实际封装 API，再查看公共 CodeSnippets 中是否已有可复用的 Xcode 代码块；代码块未过时时，优先沿用其命名、占位符和链式组织方式。
 - 如果本轮更新了 OC 侧封装、DSL、JobsMake、Block typedef 或固定写法，必须同步检查并反哺公共 CodeSnippets 里的相关 `.codesnippet`，让代码块示例跟真实 API 保持一致；不要让片段继续传播旧封装、旧命名或散落赋值写法。
-- 公共 CodeSnippets 里的 OC 代码片段默认采用“全暴露写法”：常用配置、事件、装配、约束和兼容分支尽量完整列出，让使用者按需求删除或注释，不让使用者临场补 API。片段必须优先传播 Jobs 封装、JobsMake、JobsOCDSL、JobsModelDSL 和聚合头边界，不能为了示例短而退回裸系统 API。
-- 每次完善或纠错 OC 代码片段后，必须按同一写法反扫 OC 新工程和老工程应用层，重点查 `rowHeight =`、`contentInset =`、`contentInsetAdjustmentBehavior =`、`backgroundColor =`、`delegate =`、`dataSource =` 等已有 DSL 覆盖的裸赋值。命中 Jobs 自己维护的主工程或本地 Pod 代码时改成链式；外援 `Pods/`、`ManualByOCPods@Pods/` 和确认为第三方源码的目录不处理。
-- DSL 示例颗粒度必须细：一个属性、一个状态、一个事件、一个装配动作分别独立成行，不把标题、颜色、字体、图片、内边距等多个意图合并到一行。若同一能力同时存在单参数和二参数写法，默认首选单参数写法；二参数写法只在确实需要表达 `UIControlStateSelected`、`UIControlStateDisabled`、`UIControlStateHighlighted` 等非默认状态差异时使用。
+- 公共 CodeSnippets 的 OC 片段默认采用“全暴露写法”：列全常用配置、操作和兼容分支，遵循 Jobs 封装与聚合头边界，供使用者按需求删减。
+- 完善或纠错代码片段后按同一写法反扫 OC 新旧工程应用层，将 Jobs 自维护范围内已有 DSL 覆盖的裸赋值、裸调用收口。排除外援、供应商和生成代码。
+- DSL 示例每个属性、状态、事件或操作各自独立成行。单参数入口优先；要表达非默认状态且确需额外参数时才使用多参数入口。
 
 #### 1.10.1、<span id="functional-block-apis">0 / 1 入参功能方法统一 Block 化</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -370,122 +340,24 @@ description: 当任务涉及 Objective-C、iOS 页面主题配色、系统类创
 - `dealloc` / `.cxx_destruct`、`+load`、`+initialize` 以及 `init` / `new` / `alloc` / `copy` / `mutableCopy` 方法族是固定安全例外：它们涉及 ARC 所有权、对象尚未初始化或已经析构、Runtime 装载顺序，不能为了形式统一创建捕获 `self` 的 Block 或搬移内核。审计中必须以 `runtime-contract` / `objc-family` 明确列出，不能伪装成已 Block 化；只有存在经过编译和生命周期验证的专用方案时才单独处理。
 - `dealloc` 内也不得调用会在 getter 外层执行 `@jobs_weakify(self)` 的 Block 门面；对象进入析构后再注册弱引用会触发 Objective-C Runtime fatal。析构清理保留不捕获 `self` 的传统入口，普通路径另设 `jobsXxx` Block 门面；`dealloc` 直接调用传统入口，不能写成 `self.jobsXxx()`。
 - Block 调用不继承 Objective-C “向 `nil` 发消息安全返回零值”的语义：`nullableReceiver.jobsAction()` 会先从 `nil` 取得空 Block，再调用空函数指针而 `EXC_BAD_ACCESS`。凡接收者可能为空，必须先以局部变量或条件判断守卫，再调用 Block；守卫后的行为要与迁移前 `[nullableReceiver action]` 等价。
-- `UIAppearance` 返回的是消息转发代理，不是实际 UIKit 实例；禁止对 `UIButton.appearance`、`UITabBar.appearance` 等代理调用返回 Block 的 Category getter，例如 `UITabBar.appearance.byStandardAppearance(value)` 会在 `NSMethodSignature` / `forwardInvocation:` 链路把返回值解释错并崩溃。公开调用仍通过 `jobsApplyXxx(...)` 这类 Jobs Block 门面表达，门面内核必须向 appearance 代理发送真实系统 setter（如 `[UITabBar.appearance setStandardAppearance:value]`）；该内核属于系统代理固定 ABI 例外，不继续 Block 化。
 - 契约门面的 Block 返回类型必须保持原方法返回类型，Block 入参必须保持原方法唯一入参类型；trampoline 只获取并同步执行 Block，不插入异步、缓存、重排、副作用或业务兜底。Block 内继续保留原来的 `super` 调用、提前返回、可用性判断与异常路径；原实现依赖 `_cmd` 时要固定为原 selector，避免迁入 `jobsXxx` 后语义漂移。
 - 所有 Block typedef 继续集中在 `JobsBlock`：先按“返回类型 + 入参类型”复用现有定义，确实缺失再补；不在业务 Pod、`JobsOCDefs` 或分类头里散落同签名 typedef。底层依赖必须保持单向，先拆除 `JobsBlock` 对使用方的反向类型依赖，再让需要 Block API 的 Pod 直接依赖 `JobsBlock`，禁止用循环 Pod 依赖换取头文件可见。
 - 上层功能代码的单行对象属性写入不得出现 `receiver.property = value`，必须改为 `receiver.byProperty(value)` 或实际所有者上的 `jobsSetXxx(value)` Block 门面；缺 DSL 时先在属性真实归属类型补齐，再改调用点。只豁免 DSL / 属性 setter 自身的底层实现、结构体字段写入、系统要求的固定 ABI 和经核对无对象 DSL 语义的纯局部计算；不得把 `center.y = ...` 这类 C 结构体字段误改成对象 Block。
 - `audit_oc_property_assignment_dsl.rb` 的命中只是候选：只有同时解析出接收者真实静态类型、该类型或其父类 / Category 真实声明了目标 Block，且调用 target 的头文件依赖能看到该声明时，才能改写。禁止仅凭“全工程存在同名 `byXxx`”运行全局 `--apply`；无法证明接收者类型或声明可见性时必须标成 `unverified-receiver`，留给编译器或人工确认，不得自动改写。`JobsOCDSL`、`*+DSL.m` 和属性 setter 的底层实现必须保留一次真实 setter / 赋值，防止 `byBackgroundColor` 误套到 `UIView`、`UILabel.byValue` 被误当成任意 Model 的 `byValue`，或 DSL 内核自调用递归。
-- 点语法链中间步的 Block 返回类型必须保持当前真实接收者类型；例如 `SZTextView` 调用返回 `UITextView *` 的父类 DSL 后，会丢失 `byPlaceholderColor` 等子类 API。出现此类链条降级时，应在真实子类拥有者的 DSL 中补同名、返回子类 `Self` 的入口，并保持一镜到底；不得通过拆链、重复书写主接收者或把子类专属 DSL 塞进无关 Category 来绕过类型错误。
-- 把 `nullableReceiver.property = value` 改成 `nullableReceiver.byProperty(value)` 会改变 Objective-C 的 nil 语义：给 nil 发 setter 消息安全，但先从 nil 取得 Block 再执行会触发 `EXC_BAD_ACCESS`。任何可能为空的中间接收者（尤其 `mj_header`、`mj_footer`、可选 delegate / view / layer）都必须先保存为静态类型局部变量并判空，再调用 Block DSL；不得仅因声明未标 `_Nullable` 就假定运行期一定存在。冷启动若出现地址接近 `0x10` 的 Block 调用崩溃，优先用 LLDB 核对这类 nil Block 执行，并把修复同步到 OC 新、老对应实现。
+- 点语法链中间步的 Block 返回类型必须保持当前真实接收者类型。出现链条降级时，在真实子类拥有者的 DSL 补同名、返回子类的入口，保持一镜到底。不得拆链、重复书写接收者或错放到无关 Category。
+- 把 `nullableReceiver.property = value` 改成 `nullableReceiver.byProperty(value)` 会改变 Objective-C 的 nil 语义：给 nil 发 setter 消息安全，但先从 nil 取得 Block 再执行会触发 `EXC_BAD_ACCESS`。任何可能为空的中间接收者都必须先保存为静态类型局部变量并判空，再调用 Block DSL；不得仅因声明未标 `_Nullable` 就假定运行期一定存在。冷启动若出现地址接近 `0x10` 的 Block 调用崩溃，优先用 LLDB 核对这类 nil Block 执行，并把修复同步到 OC 新、老对应实现。
 - 调用点改成 `receiver.byXxx(value)` 前，必须先把 typedef、所有者声明和实现纳入接收者所在的真实 Pod / App target，再以该 target 的编译结果验证。“方法在另一个类、另一个 Pod 或 PCH 间接可见”都不是当前接收者可调的证据；编译出现 `property 'byXxx' not found`、`called object type ... is not a function` 时，优先追溯静态类型和当前 target 的公开头，不用 `id` / 强转或无关 Category 掩盖。
 - 一个 Block API 只有同时满足“`JobsBlock` 中的 typedef + 消费 target 真实可见的所有者声明 + 已加入链接 target 的唯一实现 + 调用点”才算闭环。任一段缺失都不能用 PCH、`-w`、偶然链入的其它 Pod 或 Runtime 动态派发掩盖；必须至少经过头文件可见性编译、链接和冷启动三层验证。私有辅助类也要保持全局唯一类名；OC 老工程把两套功能同时编入一个 target 时，不得因批处理将 `_FooEntry` / `_BarEntry` 合并成同名实体，否则会产生 Objective-C class / ivar 重复符号。
 - 类属性必须保持类级语义：`Prop_* (class)` / `@property(class, ...)` 的写入门面固定生成为 `+byXxx`，对应 setter 声明也是 `+setXxx:`，Block 返回 `Class _Nullable` 并 `return self`；禁止生成 `-byXxx` 或返回实例对象。扫描器必须同时记录属性的 `class` 标记和方法的 `+` / `-`，不能只按 selector 名判断“已经存在”。
 - 生成 DSL 前先展开接收者宏和别名，例如 `JobsAppTool` 实际是 `JobsAppTools` 单例表达式时，必须把能力落到 `JobsAppTools`；禁止据宏名生成 `@interface JobsAppTool`、`@class JobsAppTool` 或对应 typedef。宏接收者、类接收者和实例接收者必须在计划表中分栏确认。
-- DSL 的声明和实现必须落在真实所有者：UIKit / Foundation 公共属性进入 `JobsOCDSL` 对应具体类型或 `JobsSystemAPIDSLSupplement`，FDF、ZFPlayer、JXPager、TFPopup 等扩展属性进入各自 Jobs 自建 Extra / 分类，应用私有属性进入该应用类型；禁止把“扫描到的第一个同类型 Category”当落点，也禁止把 FDF / JXPager / 通用 `UIViewController` 属性塞进 `JobsSuspend` 这类无关 Pod。
+- DSL 的声明和实现必须落在真实所有者。系统公共属性进入 JobsOCDSL 对应类型或 JobsSystemAPIDSLSupplement；外援扩展属性进入其对应的 Jobs 自建 Extra / 分类，应用私有属性进入应用类型。以真实归属定位，不从搜索命中的第一个同类型 Category 推断归属。
 - 属性审计必须带当前 SDK、`Pods/` 公开头和工程公开头作为 `--type-root`，最终 `missing-dsl=0`、`missing-import=0`、`unverified-receiver=0`。`missing-import` 要通过正确的公开头与 podspec 依赖解决，不能依赖 PCH、另一个 Pod 的偶然 Category 或编译顺序；`unverified-receiver` 必须补静态类型解析、真实所有者 DSL 或人工确认，不得直接批量改写。
-- 懒加载 getter、工厂或配置方法必须“一镜到底”：`_object = Type.jobsInit()` 后直接继续整条链，不得先分号再以 `_object` 起第二条链；同一配置块中主接收者只允许出现一次。子对象、Layer、手势或条件配置使用 `byTitleLabel(...)`、`byLayer(...)`、`byButtonBlock(...)` 等父子 Block DSL 进入，不得回到 `_object.child.property = ...`。
-- 模型装配也必须落在属性的真实所有者：给自建 Model 补返回该 Model 的 `byXxx` Block，子模型通过 `byTextModelBlock(...)` / `bySubTextModelBlock(...)` 等父级入口继续主链；不在 Demo 里临时包一层 setter，也不重启 `viewModel.textModel...` 子链。
-- DSL 调用内嵌 `jobsMakeXxx(...)` 时必须核对括号层级：`receiver.byXxx(jobsMakeXxx(^{ ... }))` 只有“工厂 + DSL”两层右括号，继续链写成 `})).byNext(...)`，结束写成 `}));`；不得产生 `})))` / `})));`。批量替换左右导航按钮、数组工厂等调用后，必须编译覆盖真实语法层级。
+- 懒加载 getter、工厂或配置方法必须“一镜到底”：`_object = Type.jobsInit()` 后直接继续整条链，不得先分号再以 `_object` 起第二条链；同一配置块中主接收者只允许出现一次。子对象使用现有父子 Block DSL 进入，不回退 `_object.child.property = ...`。
+- 模型装配也必须落在属性的真实所有者：给自建 Model 补返回该 Model 的 `byXxx` Block，子模型通过 父级入口继续主链；不在 Demo 里临时包一层 setter，也不重启 子链。
+- DSL 调用内嵌 `jobsMakeXxx(...)` 时必须核对括号层级：`receiver.byXxx(jobsMakeXxx(^{ ... }))` 只有“工厂 + DSL”两层右括号，继续链写成 `})).byNext(...)`，结束写成 `}));`；不得产生 `})))` / `})));`。批量替换数组工厂等调用后，必须编译覆盖真实语法层级。
 - 全量迁移前后先运行 `scripts/audit_oc_functional_block_apis.rb`，再用 `scripts/audit_oc_block_typedef_coverage.rb` 对齐 `JobsBlock` 类型覆盖；普通功能方法按确认计划运行 `scripts/migrate_oc_functional_block_plan.rb`，然后必须运行 `scripts/remove_oc_redundant_block_wrappers.rb` 删除无契约证据的传统薄包装，不得把“已有 Block 门面”统称为 `compatibility-wrapper` 后跳过。系统回调、协议、selector、Target-Action、外部 ABI 等固定契约使用 `scripts/migrate_oc_fixed_block_facades.rb` 生成原 selector trampoline + `jobsXxx` Block 门面，属性 setter 误迁移再按审核计划运行 `scripts/restore_oc_fixed_property_setter_facades.rb`，既有 `sharedManager`、旧分类同名 selector 等遗留冲突再用 `scripts/ensure_oc_legacy_selector_block_facades.rb` 收口，然后必须运行 `scripts/ensure_oc_fixed_block_trampoline_dispatch.rb` 将所有 trampoline 绑定到定义类 IMP，并运行 `scripts/restore_oc_recursive_block_kernel_dispatch.rb --apply` 恢复同名一参数固定 selector 的消息派发。最后用 `scripts/rewrite_oc_same_file_block_message_calls.rb --apply`、`scripts/audit_oc_block_call_sites.rb`、`scripts/ensure_oc_zero_argument_block_calls.rb --same-file-self-only --selectors-file <selectors.txt>`、`scripts/audit_oc_nullable_block_invocations.rb`、`scripts/ensure_oc_block_return_nonnull.rb --apply`、`scripts/audit_oc_duplicate_category_block_getters.rb`、`scripts/audit_oc_property_assignment_dsl.rb`、`scripts/ensure_jobsblock_imports.rb`、`scripts/ensure_jobsdefines_imports.rb --apply` 和 `scripts/ensure_oc_protective_imports.rb --apply` 收口点语法、`self.selector()`、`[self selector]()`、nullable 接收者、Block 空性、Category 重复 IMP、属性写入、调用与 import；`rewrite_oc_same_file_block_message_calls.rb` 默认只改 `self`，其它接收者必须用 `--selector` 显式放行且先核对静态类型，禁止因当前文件恰好存在同名 Block 就把 `UIApplication.openURL`、`JSContext.evaluateScript` 等系统调用改成 Block；`ensure_jobsdefines_imports.rb` 的定义是“把完整双通道移到 `.h` 并从 `.m` 删除”，`ensure_oc_protective_imports.rb` 则把其它顶层 `__has_include` import 块同样上提；二者都不是向 `.m` 插入 import。`--same-file-self-only` 只能修复语义明确的独立调用语句，必须排除存在 setter 的 Block 属性、Block 变量赋值、返回 Block 以及门面转发，不得把 `self.onTick = block` 或 `return self.byXxx` 误改为执行 Block。nullable 审计命中只表示需要结合初始化与控制流复核，确认可空时补守卫，不能机械忽略或盲目批量改写。每次必须分别传入 OC 新工程 `JobsByPods/`、OC 新工程应用 / Demo 源码、OC 老工程 Jobs 源码三类根目录，并在功能 API 和调用点两个审计中都通过 `--contract-root` 纳入当前 SDK 的 `System/Library/Frameworks`、真实 `Pods/` 源头、`*.framework/Headers`、手工第三方头和工程内仍在编译的外援公开头；不能只传 UIKit / Foundation，也不能只传一个未确认会递归跟进 symlink 的 `Pods/Headers/Public`，否则 AVFoundation、CoreBluetooth、ZFPlayer、[**Flutter**](https://flutter.dev/) 等同名 selector / 属性会被误判为漏写 `()` 或漏收 Block。契约豁免必须有可检索依据；最终同时反扫旧 selector 消息调用、漏写 `()` 的 0 参 Block 调用、显式 `weakSelf` / `strongSelf` 模式、`dealloc` 内弱引用 Block 门面、nullable 接收者直接执行 Block 和错误的 `#endif#import`。硬验收除 OC 新、老两个 App workspace 的 Debug 模拟器构建通过外，还必须把两个 App 安装到模拟器并冷启动到根页面，检查生命周期无重入、无 `EXC_BAD_ACCESS` / 栈溢出；只有 `BUILD SUCCEEDED` 不足以验收此类改造。
 - 生成 typedef 时必须把本轮所有 `unmatched` 覆盖报告一次性合并传给 `scripts/ensure_oc_functional_block_typedefs.rb`；该脚本维护的是完整自动生成区，不能只拿最后一小批报告覆盖前面已经生成且被现有方法签名引用的类型。生成后重新跑 typedef coverage，必须达到 `unmatched=0` 才能迁移方法。
 - Block 方法参与点语法链时，typedef 和方法声明必须返回当前具体主对象或业务声明的精确类型；禁止为省事统一返回裸 `id`，否则下一个子类 DSL 会静态降级或误判成普通属性。编译出现“called object type is not a function”时，先检查同名属性 / 外部 category / 系统 selector 冲突；保留固定入口并把 Block 改名为 `jobsXxx`，不要通过强转掩盖冲突。
-
-  ```objc
-  -(jobsByCorBlock _Nonnull)jobsTheme_setTextColor{
-      @jobs_weakify(self)
-      return ^(UIColor *_Nullable cor) {
-          @jobs_strongify(self)
-          /// 原 jobsTheme_setTextColor: 方法体保持原顺序迁入这里
-      };
-  }
-  ```
-
-#### 1.10.2、<span id="dsl-call-order">`JobsOCDSL` 链式调用顺序</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
-
-- [**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) 侧新增或迁移 `JobsOCDSL` 链式方法时，公共属性只放在父类 DSL，子类特有属性只放在子类 DSL，不要为了调用方便在子类重复定义父类能力。
-- 调用链必须优先调用本层类型 DSL，再逐层调用父类 DSL。例如 `UIButton` 先完成 `jobsResetBtn*`、状态图片、事件等按钮能力，再调用 `UIControl.bySelected/byEnabled`，最后调用 `UIView` 层装配能力；`UITextField` 先完成 `byPlaceholder`、`byReturnKeyType` 等输入框能力，再调用 `UIControl` / `UIView` 能力；`UITableViewCell` 先完成 `byTextLabel`、`byContentView` 等 cell 能力，再调用 `UIView.byBgColor`。`UILabel` 同理，先调用 `byText`、`byFont`、`byTextAlignment`、`byNumberOfLines`，最后再调用 `UIView` 层的 `byBgColor`、`byCornerRadius` 或 [**Masonry**](https://github.com/SnapKit/Masonry) 层的 `byAddTo`、`byMakeConstraints`、`byUpdateConstraints`、`byRemakeConstraints`。
-- 原因是父类 DSL 返回值通常会收口成 `UIView` / 父类类型；如果先调父类 DSL，后面就可能丢失 `UILabel`、`UIButton`、`UITextField` 等子类本层的点语法能力。
-- 对齐 <u>[**Swift**](https://www.swift.org/)</u> 项目里的 [**SnapKit**](https://github.com/SnapKit/SnapKit) DSL 时，OC 侧使用 [**Masonry**](https://github.com/SnapKit/Masonry) 在 `JobsOCDSL/Core/ThirdParty/Masonry` 下补公共链式入口。旧 Pod 私有的 `byAdd`、`setMasonryBy`、网格算法、动画算法不要直接搬进公共 DSL，除非先拆掉业务和历史耦合。
-
-  ```objc
-  UILabel *label = jobsMakeLabel(^(__kindof UILabel * _Nullable label) {
-      label
-          .byText(@"Demo")
-          .byFont(UIFontSystemFontOfSize(16))
-          .byTextAlignment(NSTextAlignmentCenter)
-          .byNumberOfLines(1)
-          .byAddTo(self.view, ^(MASConstraintMaker *make) {
-              make.center.equalTo(self.view);
-              make.size.mas_equalTo(CGSizeMake(JobsWidth(200), JobsWidth(20)));
-          });
-  });
-  ```
-
-#### 1.10.3、<span id="ui-creation">`JobsMake` + `JobsOCDSL` UI 创建公约</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
-
-- UI 创建统一优先使用真实归属下的 `jobsMakeXXX` 形成创建 Block：`JobsMakes@Pods/JobsMakes.h` 提供 `jobsMakeView`、`jobsMakeLabel`、`jobsMakeImageView`、`jobsMakeTextView`、`jobsMakeTextField`、`jobsMakeCollectionView`、`jobsMakeScrollView`、`jobsMakeStackView`、`jobsMakeSwitch`、`jobsMakeSlider`、`jobsMakeProgressView`、`jobsMakeSegmentedControl`、`jobsMakeContextualAction`、`jobsMakeSwipeActionsConfiguration` 等；按钮的 `jobsMakeButton` 与表格的 `jobsMakeTableViewByPlain/Grouped/InsetGrouped` 当前由 `JobsByOCPods` 对应分类提供。不要因为名字都以 `jobsMake` 开头就误判所属 Pod。创建入口只负责创建对象和提供闭包，不在里面扩展业务配置。
-- 业务配置对象的工厂留在业务能力自己的 Pod：`jobsMakeOCKeyboardConfig` 归 `JobsOCKeyboardMgr` 的 `JobsOCKeyboardConfig` 公共头导出，`JobsMakes` 不得为它反向依赖 `JobsOCKeyboardMgr`。发现 `基础 DSL -> JobsMakes -> 业务 Pod -> 基础 DSL` 这类环时，优先把工厂迁回模型 / 业务 Pod 的真实归属并更新调用方直接依赖，不以搜索路径或暂留裸 API 掩盖循环。
-- UIButton 常态标题、标题色、字体、图片、背景图、背景色、圆角和图文间距优先使用 `jobsResetBtnTitle`、`jobsResetBtnTitleCor`、`jobsResetBtnTitleFont`、`jobsResetBtnImage`、`jobsResetBtnBgImage`、`jobsResetBtnBgCor`、`jobsResetBtnCornerRadiusValue`、`jobsResetImagePlacement_Padding`，让新旧管线在封装内部收口。高亮、选中、禁用状态确实需要不同资源时，使用当前实现已提供的 `highlightedStateImageBy(...)`、`selectedStateImageBy(...)`、`disabledStateImageBy(...)` 等 state-specific Jobs API。任意状态及 `UIControlStateSelected | UIControlStateHighlighted` 这类组合态，按资源类型使用 `titleForStateBy`、`attributedTitleForStateBy`、`titleColorForStateBy`、`titleShadowColorForStateBy`、`imageForStateBy`、`backgroundImageForStateBy`、`preferredSymbolConfigurationForStateBy`；复制 / 查询状态资源时使用对应 `titleByState`、`attributedTitleByState`、`titleColorByState`、`titleShadowColorByState`、`imageByState`、`backgroundImageByState`、`preferredSymbolConfigurationByState`，不用常态 API 抹平状态语义，也不退回系统 setter / getter。
-- 按钮向外透露的主标题、副标题、前景图和无障碍文案必须与“此刻再次点击会执行的动作”一一对应，不能只描述当前状态或长期挂一个模糊图标。按钮行为因选中态、展开 / 收起、开始 / 停止、明 / 暗主题等状态发生切换时，必须在同一状态变更链路同步刷新全部对外表述；例如当前为明亮主题且下一次点击会切到黑夜，应显示“切换为黑夜”和对应图标，菜单展开后则应改为“收起操作”而不是继续显示“展开操作”。
-- OC 新、老工程中每个具体 Demo 页的导航栏右上角最多只显示一个触发入口。没有页面业务动作时，该入口直接执行主题切换并按下一次点击行为展示文案 / 图标；存在其它页面动作时，该入口只负责展开 / 收起与 Demo 总入口一致的下拉列表，把主题与全部页面动作统一收纳，入口表述也必须随展开状态同步切换。
-- `UIButton` 虽继承自 `UIView`，但按钮可见背景和圆角必须按独立管线处理：调用方不使用 `UIView.byBgColor`、`UIView.byCornerRadius` 或直接操作 `button.layer` 作为按钮背景 / 圆角的最终实现，统一调用 `jobsResetBtnBgCor`、`jobsResetBtnCornerRadiusValue` 等 `UIButton` 专用 Jobs API。封装内部在 iOS 16+ 写入 `UIButtonConfiguration.background.backgroundColor` / `cornerRadius`，旧系统再回退传统按钮 / Layer 管线；依赖动态高度的胶囊按钮先按设计默认高度设置初始圆角，再在真实布局完成后校准，不能等定时器或后续事件才首次圆角化。
-- `UISegmentedControl` 创建走 `jobsMakeSegmentedControl(items, block)`，写入选中项走 `bySelectedSegmentIndex(...)`，读取走 `jobs_selectedSegmentIndex`；`UISwitch` 写入 / 读取状态使用 `byOn(...)` / `jobs_isOn`；Auto Layout 开关使用 `UIView.byTranslatesAutoresizingMaskIntoConstraints(...)`。`UIStackView`、`UISwitch`、`UIContextualAction`、`UISwipeActionsConfiguration` 分别使用当前类型 DSL，不再在上层散落系统属性赋值。
-- UI 子视图默认使用懒加载 getter 创建和配置。不要在 `setupSubviews`、`viewDidLoad`、`init` 或某个大方法里连续 `UIView.new` / `UILabel.new` / `UIImageView.new` / `UITableView alloc init...` 再散落赋值、添加和约束。`setupSubviews` 只负责触发懒加载、添加层级、部署约束或做极少量编排。
-- 凡是创建后会进入页面视图层级、绑定约束 / 事件 / 代理、参与页面生命周期，或未来可能被刷新、显隐、换肤、重配的 UI / 交互对象，都必须在类扩展中用 `Prop_strong()` 等属性保留引用，并由对应懒加载 getter 负责创建。禁止仅因为当前方法最后 `return` 了对象，就把 `UIScrollView *scrollView`、`UIStackView *stackView`、`UIButton *button` 等长期 UI 留成方法局部变量；页面装配方法只消费 `self.xxx` / `_xxx`。
-- 固定唯一对象使用语义明确的单一属性；按数据重复生成的行、按钮、StackView、ScrollView 等使用带元素类型的 `NSMutableArray` / `NSArray` / `NSMutableDictionary` 属性统一持有。动态重建时先移除旧视图并清理集合，再创建并立即写入持有集合，保证每个已展示对象都能从所属类取回引用，不能用“数量不固定”作为不留引用的理由。
-- 属性化改造必须覆盖 OC 新工程和 OC 老工程中 Jobs 自维护代码的同类写法；重点反扫 `viewDidLoad`、`loadView`、`setup*`、`build*`、`make*`、`configure*` 以及返回 UI 对象的辅助方法。只排除系统 / 框架回调已经传入且生命周期由复用机制管理的对象、Jobs 工厂 / DSL 底层为完成封装而创建的临时对象，以及不会进入视图层级也不存在后续修改语义的纯计算临时值。
-- 懒加载 getter 内部必须用 `JobsMake` + `JobsOCDSL` / `JobsModelDSL` 收口：创建、基础属性、事件、进入父视图、Masonry 约束通过链式写法完成。当前类型缺 DSL 时先补封装，不回退到 `_view = UIView.new; _view.xxx = ...; [parent addSubview:_view];` 这种散落写法。
-- 需要保存约束对象时，可以在懒加载 getter 的 `byAdd` / `byOn` / `mas_makeConstraints` block 中赋值给 ivar，例如保存高度约束；但对象本身仍应由 getter 负责创建，不把整棵 UI 树塞进一个方法。
-- `JobsMake` 的 Block 内部，属性赋值使用 `JobsOCDSL` / `JobsModelDSL` 点语法链式配置；不要回退成散落的 `label.text = ...`、`view.backgroundColor = ...`。目标属性没有 DSL 时先在属性所属类型补齐，不在调用方留“临时裸写法”。
-- UI 装配顺序固定为：先当前类本层 DSL，再父类 DSL，再进入 `UIView+DSL` / `Masonry+DSL` 的装配入口。当前 `UIView+MasonryDSL` 的 `byAddTo(superview, makeBlock)` 是“加父视图 + 首次约束”的组合入口；如果后续拆成独立 `UIView+DSL` 加父视图入口，也必须保证加载到父视图早于 [**Masonry**](https://github.com/SnapKit/Masonry) 约束。
-- 能拆开的动作就拆开表达：优先写 `addOn(...).byAdd(...)`，把“进父视图”和“布约束”作为两个明确步骤；`byAddTo(...)` 只保留兼容，不作为默认新增写法。
-- 如果某些效果依赖真实 `frame`，例如渐变层、圆角路径、局部切角、阴影路径、动画初始位置等，可以放在 `byAddTo` + [**Masonry**](https://github.com/SnapKit/Masonry) + `layoutIfNeeded` 之后执行；因此“加父视图和约束”通常靠后，但不一定是整个链条的最后一步。
-- 只要当前类型已经有 DSL，就不要回退成裸赋值写法；例如 `layer.path = ...`、`borderLayer.strokeColor = ...`、`label.font = ...` 这类语句，在对应层已经有 `byPath(...)`、`byStrokeColor(...)`、`byFont(...)` 时，必须改成链式调用。缺 DSL 就补到属性所属层，不把子类属性错误地下沉到父类 DSL。
-- 链式 Block 内部不要夹无意义空行；同一段配置连续写完，除非有明确语义分组，否则不要靠空行制造视觉停顿。
-- `UIView+DSL` 负责“进入父视图”这类视图动作，`Masonry+DSL` 负责“部署约束”这类布局动作。二者职责不要混写：不要在普通属性 DSL 里偷偷添加父视图，也不要在 [**Masonry**](https://github.com/SnapKit/Masonry) DSL 里写业务属性。
-- `UITableView` / `UICollectionView` 后续免协议 Block 化封装要对照 <u>[**Swift**](https://www.swift.org/)</u> 侧 `JobsSwiftDSL`：优先支持 `byTarget`、`numberOfRowsInSection` / `numberOfItemsInSection`、`cellForRowAt` / `cellForItemAt`、`didSelect...` 等常用入口；协议代理仍可保留，Block 配置作为常用页面的轻量写法。
-- 写文档和示例时，必须体现这个统一模型：`JobsMake` 创建对象，`JobsOCDSL` / `JobsModelDSL` 配属性，`UIView+DSL` 添加父视图，[**Masonry**](https://github.com/SnapKit/Masonry) DSL 部署约束，frame 依赖效果在约束刷新之后处理。
-
-#### 1.10.4、<span id="masonry-layout">Masonry 强制布局、无警告约束与临时布局阶段</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
-
-- OC 新项目、OC 老项目中 Jobs 自己维护的 UI 布局统一使用 [**Masonry**](https://github.com/SnapKit/Masonry)，覆盖主工程和 Jobs 自建本地 Pods；继续排除 `Pods/`、`JobsByPods/ManualByOCPods@Pods/`、生成代码和确认的外援第三方源码。
-- Jobs 自维护代码禁止直接使用系统 `NSLayoutConstraint` 体系，包括但不限于创建 `NSLayoutConstraint` 对象、`activateConstraints:` / `deactivateConstraints:`、`constraintsWithVisualFormat:`、`constraintWithItem:`，以及 `NSLayoutAnchor` / `NSLayoutXAxisAnchor` / `NSLayoutYAxisAnchor` / `NSLayoutDimension` 等 Anchor API。不得把系统约束封装进 Jobs DSL 后继续使用；底层和调用方都必须收口到 Masonry。
-- 新增、迁移或修改布局时，首次约束使用 `mas_makeConstraints` / `byAdd` / `byMakeConstraints`，常量更新使用保存的 `MASConstraint` 或 `mas_updateConstraints` / `byUpdateConstraints`，结构变化才使用 `mas_remakeConstraints` / `byRemakeConstraints`。需要真实 `frame` 的绘制、动画或路径计算只能在 Masonry 布局完成后读取，不能用 `frame` 计算代替约束。
-- 每次触碰 OC UI / 布局代码后，必须在 OC 新、老项目的 Jobs 自维护范围反扫 `NSLayoutConstraint`、`NSLayoutAnchor`、`constraintWithItem:`、`constraintsWithVisualFormat:`、`activateConstraints:` 和 `deactivateConstraints:`；命中项目代码就改为 Masonry，不能只修本轮文件。若命中外援 / 生成代码，只记录排除原因，不修改上游源码。
-
-- 新写或修改 UI 后，必须检查控制台 `Unable to simultaneously satisfy constraints`、`UIView-Encapsulated-Layout-*` 和 `UITableViewAlertForLayoutOutsideViewHierarchy`。按日志里的视图类型、约束地址和创建代码定位来源；禁止删除已成立的业务约束、吞日志或用异常捕获伪装无警告。
-- `UITableViewCell` / `UICollectionViewCell` 测量时可能临时获得 `44` 或 `0` 的系统封装高度。固定头部、上下边距、折叠内容等只在真实行高下成立时，保留原数值，把其中可压缩的一条写成 `.priority(999)`；真实高度阶段视觉不变，临时阶段不与系统 `UIView-Encapsulated-Layout-Height` 硬冲突。
-- 折叠容器禁止同时以必选优先级声明“高度为 `0`”和“上下均有正间距”。保存高度约束并把零高度或非关键底边设为 `999`，展开时只 `setOffset:` / `mas_updateConstraints`，不要重复 `mas_makeConstraints`。
-- 视图或 TableView 尚未挂到 `window` 时，不调用 `layoutIfNeeded`、`beginUpdates/endUpdates` 或仅为刷新主题执行 `reloadData`。初始化只准备数据；强制布局用 `self.window` / `view.window` 守卫，或延后到 `viewDidAppear:` / `didMoveToWindow`。
-- 首次创建用 `mas_makeConstraints` / `byAdd`，仅常量变化用保存约束或 `mas_updateConstraints`，结构变化才用 `mas_remakeConstraints`。禁止在 cell 复用、配置和 `layoutSubviews` 中重复叠加同义约束。
-- 导航控制器、TabBar 子控制器和 titleView 在根窗口仍为 `0×0` 时，不主动触发布局。先完成 `window.rootViewController` 与 `makeKeyAndVisible`，再刷新依赖真实宽高、安全区或导航栏边距的 UI。
-
-  ```objc
-  _titleLab = jobsMakeLabel(^(__kindof UILabel * _Nullable label) {
-      label
-          .byText(@"标题")
-          .byFont(UIFontWeightBoldSize(16))
-          .byTextAlignment(NSTextAlignmentCenter)
-          .byNumberOfLines(1)
-          .byBgColor(JobsClearColor)
-          .byAddTo(self.contentView, ^(MASConstraintMaker *make) {
-              make.edges.equalTo(self.contentView).insets(UIEdgeInsetsMake(8, 12, 8, 12));
-          });
-  });
-  ```
-
-#### 1.10.5、<span id="icon-resources">图标资源规则</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
-
-- 用户明确指定图标、图标名称或现有视觉样式时，严格按指定资源落地；用户没有特别指定时，必须先到[**阿里巴巴矢量图标库 iconfont**](https://www.iconfont.cn/)按按钮实际触发行为查找语义匹配的图标。只有 [**iconfont**](https://www.iconfont.cn/) 确实没有合适素材时，才向用户说明并征求其它来源，不能自行改用 [**SF Symbols**](https://developer.apple.com/sf-symbols/)、来源不明图片、临时纯色块或无意义占位图。
-- OC 新、老项目的 Demo 入口页面中，每个 cell 前的图标必须与当前入口内容及功能语义贴合，并保证同一页面内不重复；来自 [**iconfont**](https://www.iconfont.cn/) 的图标必须下载到本地并放入当前工程实际使用的 `*.xcassets`，禁止通过 URL 或其它方式远程引用。
-- 新图标落地时，按当前项目资源体系放入 `Assets.xcassets`、自建 Pod 的 `Resource` / resource bundle 或既有图标目录，并同步 Xcode 文件引用、podspec 资源声明和 README 资源说明。
-- 如果采用字体图标方式集成，要记录并统一维护图标名称、unicode / class 信息；业务代码里不要散落硬编码 codepoint，优先通过统一常量、枚举、模型或封装入口引用。
-
-#### 1.10.6、<span id="ios-theme-contrast">iOS 文字与背景对比、主副标题层级</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
-
-- 新建、绘制、复刻或修改 OC iOS 页面、主题色及文字样式时，必须读取并执行 [iOS 主题对比共同规范](../jobs-swift/references/ios-theme-contrast.md)；OC 新工程的主工程 / Jobs 自维护 UI Pod 与 OC 老工程的对应集成代码执行同一标准。
-- 任何主题下，文字与实际承载背景都必须有足够明暗对比。白天浅底深字，副标题比主标题浅；黑夜深底浅字，副标题比主标题深。副标题必须清晰可读，不能靠接近背景或过低透明度来弱化。
-- 通过 OC 既有主题中心、语义色和 Jobs DSL 成对配置前景 / 背景，复用公共导航与控件刷新管线；不另建脱离宿主的局部主题状态。主题更新后重新生成富文本、`CGColor` 与已解析的按钮配置颜色，核对常态、选中、高亮、禁用及组合态；公共绑定修复继续遵守源码所有权边界。
 
 ### 1.11、<span id="header-import-order">`*.h` 头文件 `#import` 排序</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

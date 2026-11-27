@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { cleanMarkdown } from '../assets/markdown-toc/MarkdownToc.mjs';
+import { cleanMarkdown, persistentNodeExecutable } from '../assets/markdown-toc/MarkdownToc.mjs';
 import { exactRemotePatterns } from './register-markdown-toc.mjs';
 
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'jobs-toc-registration-test-')));
@@ -70,6 +70,7 @@ check('priority process filter is rejected before adding any registration', () =
 });
 cli(['plan', ...args]);
 const planned = JSON.parse(fs.readFileSync(report));
+assert.equal(planned.node, persistentNodeExecutable());
 const unrelated = path.join(root, 'identity.config');
 fs.writeFileSync(unrelated, '[user]\n\temail = retained@example.invalid\n');
 git(root, ['config', '--file', config, '--add', planned.keys[0], unrelated]);
@@ -81,10 +82,27 @@ check('real CLI registration supports fresh clone without local install', () => 
   assert.equal(fs.readFileSync(path.join(consumer, 'README.md'), 'utf8'), source);
   assert.equal(git(consumer, ['show', 'HEAD:README.md']), cleanMarkdown(source));
   assert.equal(git(consumer, ['status', '--porcelain']), '');
-  assert.ok(git(consumer, ['config', '--show-origin', '--get', 'filter.jobs-markdown-toc.smudge']).includes(planned.runtime));
+  const configured = git(consumer, ['config', '--show-origin', '--get', 'filter.jobs-markdown-toc.smudge']);
+  assert.ok(configured.includes(planned.runtime));
+  assert.ok(configured.includes(planned.node));
   const before = fs.readFileSync(config);
   cli(['install', ...args]);
   assert.deepEqual(fs.readFileSync(config), before);
+});
+
+check('existing converter bytes are still independently verified', () => {
+  const converter = path.join(planned.runtime, 'MarkdownToc.mjs');
+  const before = fs.readFileSync(converter);
+  const configBefore = fs.readFileSync(config);
+  try {
+    fs.writeFileSync(converter, Buffer.concat([before, Buffer.from('\n// unexpected modification\n')]));
+    const result = spawnSync(process.execPath, [registrar, 'plan', ...args], { env: cleanEnv, encoding: 'utf8' });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /外部.*驱动/);
+    assert.deepEqual(fs.readFileSync(config), configBefore);
+  } finally {
+    fs.writeFileSync(converter, before);
+  }
 });
 
 check('unmatched repository does not receive this driver', () => {
@@ -94,7 +112,8 @@ check('unmatched repository does not receive this driver', () => {
 });
 
 check('uninstall keeps existing condition values and unrelated identity', () => {
-  cli(['uninstall', '--state', planned.statePath]);
+  const installedRegistrar = path.join(planned.runtime, 'register-markdown-toc.mjs');
+  run(process.execPath, [installedRegistrar, 'uninstall', '--state', planned.statePath], root, cleanEnv);
   assert.equal(git(root, ['config', '--file', config, '--get', planned.keys[0]]).trim(), unrelated);
   assert.equal(git(root, ['config', '--file', config, '--get', 'user.name']).trim(), 'retained identity');
   const consumer = path.join(root, 'after-uninstall');

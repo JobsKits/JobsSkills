@@ -230,7 +230,7 @@ description: 当任务涉及已有文档的增量编辑与内容保护（不限�
 - <span id="single-readme-per-directory">一个目录原则上只维护一份说明文档 `README.md`。</span>同目录内的使用、部署、环境、工程总览、接口说明及 HTML 阅读版等自维护文档，尽可能将实质内容融入该目录 README；仅承担说明或导航的子目录也可按职责融入上级 README，不为能合并的正文继续新建主题空壳。合并前读取并留存原文，保留命令、表格、规则、限制和附件关系，去重后统一标题与锚点；核对内容完整、相对链接、渲染及目录过滤器清单后，删除已被替代的文档和空目录，不留下重复正文或失效转发入口。Skills 加载必需的 `SKILL.md` 及按条件读取的参考附件、`AGENTS.md`、许可证、机器可读契约／配置／锁文件，以及用户明确要求独立交付的原稿或其它固定文件名，按实际用途保留；不得为凑成一个文件破坏工具约定、法律或数据语义，也不据此改写第三方文档。
 - 软件工程项目顶层 `README.md` 的统计要求独立维护在同目录的 [README 项目统计条款](./README规范-项目统计条款.md)。编写或维护项目 README，或处理统计口径、前后端规模、第三方依赖、业务文件占比时，必须先读取该附属规范，再按本文件的格式规则排版；条款保留为独立文件，不合并进本文件。已有 `.codegraph/` 时优先使用其资料，无索引时直接依据源码和项目配置核实，不因统计或绘图主动初始化索引。
 - 每个 Jobs 自维护脚本默认遵守[脚本同名包装与命名主规则](../jobs-macos-shell/SKILL.md#script-package-naming)：完整文件名（含后缀）的目录内放真正脚本及对应 `README.md`，只有用户明确拒绝时才采用其例外。Python 工具、内部辅助及测试脚本不自动豁免；父级或工具总 README 提供导航，不能替代各脚本说明。平台 / 应用宿主前缀与外部语言运行时脚本的区分按该主规则执行。
-- 维护 `OS@Extension` 下的管理入口、目录结构或相关 README 时，必须先读取同目录附件 [OS@Extension 脚本布局](./README规范-OS@Extension脚本布局.md)；只对附件列出的用户明确要求裸露的管理入口应用该专项例外及就近 README，不推广到其它脚本或仓库。
+- 维护 `OS@Extension` 下的管理入口、目录结构或相关 README 时，必须读取 [OS@Extension 入口和 README 布局](../jobs-gui/references/desktop/os-extension-entrypoints.md)；只对附件列出的用户明确要求裸露的管理入口应用该专项例外及就近 README，不推广到其它脚本或仓库。
 - 当前任务新增或实际维护的 `Scripts/`、`scripts/` 等脚本目录，就近补齐目录内 `README.md`，不能只用父目录说明代替；目录职责、实际入口及风险的内容边界见 [Git 仓库与脚本 README 规范](../jobs-git-repository/SKILL.md#repository-readme-contract)。只处理本任务命中目录，不据此批量改写无关脚本目录。
 - 脚本 README 是 Jobs 脚本“三层自述”的第一层：它位于脚本文件之外，通常与主脚本平级，面向用户运行前阅读；它必须描述脚本行为特征，但不能替代脚本头部注释自述和运行时内置自述。
 - README 用中文面向运行前阅读，围绕当前功能组织适用场景、执行前检查、操作流程、日志和常见问题；功能总览中的每项能力都能定位到对应入口和详细说明。
@@ -296,7 +296,7 @@ description: 当任务涉及已有文档的增量编辑与内容保护（不限�
 ## 三、<span id="software-project-documents">软件项目需求与交付文档</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - 用户提供从零开发前后端软件的原始需求，或补填后要求二次回归时，使用独立的 [jobs-software-project](../jobs-software-project/SKILL.md)。完整规范和可补填模板由该 Skill 维护，本文件只负责文档格式及原文保护。
-- 编制需求、技术评审、分级验收、部署或交接说明时，按任务读取[开发与交付规范](../jobs-software-project/软件项目开发与交付规范.md)的命中章节。缺失信息留白、不确定信息标红；前端路线未明确时先询问，保留用户补填和已有项目确认结论。
+- 编制需求、技术评审、分级验收、部署或交接说明时，按任务读取[开发与交付规范](../jobs-software-project/软件项目开发与交付规范.md)的命中章节。缺失信息留白、不确定信息标红；前端路线按[界面选型规则](../jobs-gui/references/project-delivery/前端产品与交付.md#frontend-choice)处理，保留用户补填和已有项目确认结论。
 - 普通文档局部编辑不触发整套项目摸排，也不因范本默认路线自动改造现有工程；技术版本与平台能力使用时重新核验。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

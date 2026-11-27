@@ -24,7 +24,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> [大前端体验主规范](../SKILL.md)涉及桌面或移动浏览器时读取本附件。业务任务与状态可以跨端共用，导航、构图、信息密度和输入方式须按 Web 推导。以下布局配方是工程经验归纳；不能把手机 App 的五个 Tab 换成五个横排按钮，就称为桌面 Web 设计。
+> [大前端体验主规范](../experience.md)涉及桌面或移动浏览器时读取本附件。业务任务与状态可以跨端共用，导航、构图、信息密度和输入方式须按 Web 推导。以下布局配方是工程经验归纳；不能把手机 App 的五个 Tab 换成五个横排按钮，就称为桌面 Web 设计。
 
 ## 一、<span id="web-archetypes">先判网站形态，再选业务骨架</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

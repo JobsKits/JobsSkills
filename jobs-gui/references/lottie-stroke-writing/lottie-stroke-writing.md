@@ -1,8 +1,3 @@
----
-name: jobs-lottie-stroke-writing
-description: 当任务涉及汉字一笔一画手写 Lottie、中文标题笔顺动画、hanzi-writer-data、Lottie trim path、未写不显、禁止整字淡入或修正 AI 生成的伪汉字手写动画时使用。
----
-
 # Jobs [**Lottie**](https://airbnb.io/lottie/) Stroke Writing
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
@@ -26,7 +21,7 @@ description: 当任务涉及汉字一笔一画手写 Lottie、中文标题笔顺
 
 ## 🔥 <span id="前言">前言</span>
 
-> 本技能用于复刻 Jobs 认可的汉字手写 Lottie 动画：汉字必须按真实笔顺一笔一画写出来，没有被笔划过的地方不能提前出现。
+> 本篇适用于制作或修正汉字一笔一画的手写 Lottie，包括中文标题和真实笔顺生成。笔画按实际书写进度显示。
 
 ## 一、<span id="core-standards">核心标准</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -42,14 +37,14 @@ description: 当任务涉及汉字一笔一画手写 Lottie、中文标题笔顺
 
 2、准备 `hanzi-writer-data` 数据目录。可以用 [**npm**](https://www.npmjs.com/) 包解包后的 `package` 目录，也可以使用项目中已存在的同结构数据目录。
 
-3、使用 `scripts/generate_hanzi_lottie.js` 生成 Lottie [**JSON**](https://www.json.org/json-en.html)：
+3、在本文所在目录运行[生成脚本](./scripts/generate_hanzi_lottie.js)，按实际位置设置输入与输出，生成 Lottie [**JSON**](https://www.json.org/json-en.html)：
 
   ```bash
-  node scripts/generate_hanzi_lottie.js \
+  node ./scripts/generate_hanzi_lottie.js \
     --text "蒸肉" \
     --name "JobsCategoryTitleWriting_ZhengRou" \
     --out ./JobsCategoryTitleWriting_ZhengRou.json \
-    --data-dir /tmp/hanzi-writer-data-pack/package
+    --data-dir ./hanzi-writer-data/package
   ```
 
 4、在 App 里只播放生成的 Lottie。不要在动画结束后再出现另一个 UILabel、CATextLayer、图片字或完整文案。

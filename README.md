@@ -84,20 +84,19 @@ Git 对软链接只保存“目标路径字符串”，不保存链接目标的�
 ## 五、<span id="path-specific-attachments">主文件与路径专项附件</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - Jobs 自有 Skill 的通用规则保留在 `SKILL.md`；绑定具体仓库或固定文件路径的内容提取为同一文件夹内、与 `SKILL.md` 同级的独立附件，主文件保留命中范围下的必读链接。维护边界见 [配置审计规范](./jobs-codex-config-audit/SKILL.md)。
-- 附件不另注册为 Skill，也不将其它仓库的路径例外扩大成通用规则。例如 README Skill 的 [OS@Extension 脚本布局](./jobs-markdown-docs/README规范-OS@Extension脚本布局.md)只管理指定安装 / 卸载入口；现有 [项目统计条款](./jobs-markdown-docs/README规范-项目统计条款.md)继续独立保留。
+- 附件不独立注册。Jobs 自有界面相关规则与参考资料统一收在 [GUI Skill](./jobs-gui/SKILL.md)，其中 [OS@Extension 入口布局](./jobs-gui/references/desktop/os-extension-entrypoints.md)仅适用于所列管理入口。其余 [项目统计条款](./jobs-markdown-docs/README规范-项目统计条款.md)继续由 Markdown Skill 维护。
 
   ```text
   jobs-markdown-docs/
   ├── SKILL.md
-  ├── README规范-项目统计条款.md
-  └── README规范-OS@Extension脚本布局.md
+  └── README规范-项目统计条款.md
   ```
 
 ## 六、<span id="software-project-workflow">软件项目从零到一</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - 独立入口：[jobs-software-project](./jobs-software-project/SKILL.md)，可通过 `$jobs-software-project` 调用，接收原始需求、采用默认原生或用户指定的前端路线、生成留白／红字文档，并在用户补填后进行二次回归。
 - [开发与交付规范](./jobs-software-project/软件项目开发与交付规范.md)和[可补填模板](./jobs-software-project/项目需求与开发评审模板.md)由该 Skill 集中维护；文档、Flutter、Python、Shell、OC、Swift 与 Podspec 技能按命中范围引用，不重复保存规范全文。
-- 项目部署按[依赖最新版检查与健康体检](./jobs-software-project/软件项目开发与交付规范.md#deployment-dependency-health)执行；UI 工作按[现用外源技能与换机恢复](./jobs-software-project/外源UI技能与恢复.md)实际采用适用指导，版本依据仍归公约及安装锁。
+- 项目部署按[依赖最新版检查与健康体检](./jobs-software-project/软件项目开发与交付规范.md#deployment-dependency-health)执行；UI 工作按[现用外源技能与换机恢复](./jobs-gui/references/project-delivery/外源UI技能与恢复.md)实际采用适用指导，版本依据仍归公约及安装锁。
 
 ## 七、<span id="frontend-design-skills">前端视觉设计与评审 Skills</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -113,6 +112,6 @@ Git 对软链接只保存“目标路径字符串”，不保存链接目标的�
 - 四项均为外部安装的实体目录，保留上游所有权；`.gitignore` 按上述四个精确目录排除内容，仓库跟踪来源说明与安装锁定清单。新机器仅克隆本仓不会自动获得这些目录，应依据清单从固定提交独立恢复并在目标机器复检；日常只维护现行工作树，不复制到备份态或以两态一致作为完成条件。
 - UI UX Pro Max 的入口由同一提交的官方 Codex 模板以全局模式生成，脚本使用 `~/.agents/skills/ui-ux-pro-max/scripts/search.py`，保留完整数据、脚本与参考资料；不依赖 Claude 专属环境变量。[**UIKit**](https://developer.apple.com/documentation/uikit)／[**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) 未列为其专项技术栈，只复用通用设计规则，由既有 Jobs 语言 Skill 落地。
 - Impeccable 保留完整 `agents/`、`reference/` 和 `scripts/`，附带经官方摘要核验的 [**MacOS**](https://www.apple.com/macos/) arm64 引擎 `0.1.22`；未安装自动 hooks，也未运行 live 模式。其它平台可按上游启动器机制获取对应固定版本引擎。
-- 业务体验由既有 `jobs-frontend-experience` 组织，外部 Skill 提供适用的视觉与评审指导，实际代码继续遵守各平台 Jobs Skill 和用户已确认的项目约束。按任务加载，避免将四份规则同时套入每次任务。
+- [`jobs-gui`](./jobs-gui/SKILL.md) 是 Jobs 自有界面任务的唯一 Skill 入口，涵盖桌面、手机／平板、Web／H5、小程序。业务体验、平台实现、认证切换、汉字动效、桌面管理面板与 GUI 验收均由其[任务路由](./jobs-gui/SKILL.md#gui-reference-routing)加载。外源 Skill 提供设计与评审补充，语言及工程 Skill 负责独立的技术规则。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>
