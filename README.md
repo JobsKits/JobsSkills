@@ -84,6 +84,7 @@ Git 对软链接只保存“目标路径字符串”，不保存链接目标的�
 ## 五、<span id="path-specific-attachments">主文件与路径专项附件</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - Jobs 自有 Skill 的通用规则保留在 `SKILL.md`；绑定具体仓库或固定文件路径的内容提取为同一文件夹内、与 `SKILL.md` 同级的独立附件，主文件保留命中范围下的必读链接。维护边界见 [配置审计规范](./jobs-codex-config-audit/SKILL.md)。
+- 跨项目脚本、运行库、源码与消费方的同步关系见 [维护结对索引](./jobs-codex-config-audit/维护结对索引.md)。
 - 附件不独立注册。Jobs 自有界面相关规则与参考资料统一收在 [GUI Skill](./jobs-gui/SKILL.md)，其中 [OS@Extension 入口布局](./jobs-gui/references/desktop/os-extension-entrypoints.md)仅适用于所列管理入口。其余 [项目统计条款](./jobs-markdown-docs/README规范-项目统计条款.md)继续由 Markdown Skill 维护。
 
   ```text

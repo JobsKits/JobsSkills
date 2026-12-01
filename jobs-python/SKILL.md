@@ -29,6 +29,8 @@ description: 当任务涉及 Python 跨端工具、构建打包、脚本、命�
 
 新写或修改 Python 脚本及其 Shell／Batch／[**PowerShell**](https://learn.microsoft.com/powershell/) 入口时，必须先执行[脚本片段必读规则](../jobs-macos-shell/SKILL.md#script-snippet-reference)，按目标平台读取 JobsDocs 对应范本；只借鉴适用的工程写法，保留本技能的 Python 依赖确认、打包与验证边界。
 
+同一功能的独立平台脚本及原生入口按[多系统平行脚本同轮同步](../jobs-macos-shell/SKILL.md#parallel-platform-scripts)维护。
+
 完整项目的需求与交付流程按[软件项目开发规范](../jobs-software-project/SKILL.md)处理。
 
 涉及界面实现时，加载 [Python GUI 实现规范](../jobs-gui/references/platforms/python-qt.md)。
@@ -73,7 +75,7 @@ description: 当任务涉及 Python 跨端工具、构建打包、脚本、命�
 - 成品资源从包内或冻结运行时的资源根定位，不能在缺失时回退到开发机源码路径；缺失应显示具体资源与诊断信息。用户数据、配置与缓存使用目标机器的运行环境动态目录，不混入只读资源根，也不把构建机用户目录固化为分发依赖。
 - 源码运行脚本可以按需准备开发 / 构建环境，但必须先打印内置自述并等待确认；缺少依赖时才安装，不主动升级已有环境。
 - 缺失当前任务必需的依赖属于阻塞条件，联网安装 / 下载确认统一为“直接回车安装；输入任意字符后回车取消”。任何非空输入（含空格）都取消整个当前流程，不得跳过必需依赖后继续运行、清理旧产物或打包。没有交互输入时停止，不把 EOF 当成确认；安装失败或安装后复检仍不可用时立即停止并显示日志。
-- Python CLI 及其 Shell／Batch 启动器的实际交互提示遵循[整段红色加粗规范](../jobs-macos-shell/SKILL.md#script-input-choice-emphasis)，包括传给 `input` 的提示。纯文本环境和日志沿用降级，保留本节的确认语义。
+- Python CLI 及其 Shell／Batch 启动器的实际交互提示遵循[整段红色加粗规范](../jobs-macos-shell/SKILL.md#script-input-choice-emphasis)，包括传给 `input` 的提示。纯文本环境和日志沿用降级，保留本节的确认语义。交互式单选、多选及菜单遵循 [fzf 选择规则](../jobs-macos-shell/SKILL.md#script-fzf-selection)，无需输入编号或标签。
 - 先检查必需依赖是否可用，健康环境直接复用；只有缺失时进入上述确认。该依赖提示遵循[普通脚本回车确认](../jobs-macos-shell/SKILL.md#script-run-confirmation)，适用于 Python 工程的 `.py` / `.command` / `.bat`、共享环境函数、构建依赖及必需外部工具下载。已有依赖的可选升级、主动更新词库等非阻塞动作仍采用“直接回车跳过；输入任意字符后回车执行”，不得混用同一个确认函数。
 
 - 每次生成跨端软件前必须清理该应用既定 `dist` 中的旧产物，再生成新包；清理失败立即停止，不得混入旧版本。路径必须锚定当前工程固定输出目录，拒绝符号链接、空路径、工程根目录和任意外部目录；不得清理源码、用户数据或其它应用目录。打包前自述明确提示旧产物将被删除。

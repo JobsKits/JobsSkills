@@ -51,6 +51,8 @@ description: 当任务涉及 Codex 的 AGENTS.md、用户级 Skills、JobsCodexC
 
 审计配置前必须先读取同目录附件 [配置路径与核验命令](./配置路径与核验命令.md#config-sources)，据其定位全局指导标准源、现行 Skills 工作树和父仓挂载；全局与专项规则分别维护，保留现行基准及单向部署边界。
 
+审计本机路径或跨位置联动规则时，读取 [维护结对索引](./维护结对索引.md) 并按各条原规范核验触发、方向和例外。新增或调整结对时同步该索引。
+
 ### <span id="jobs-toc-heading-4" data-jobs-toc="v2">1.2、先保护已有工作区 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 审计开始先按 [工作区只读检查](./配置路径与核验命令.md#workspace-checks)核对两个仓库的状态与差异。
