@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { checkMarkdown, cleanMarkdown, inspectMarkdown, persistentNodeExecutable, smudgeMarkdown } from '../assets/markdown-toc/MarkdownToc.mjs';
+import { checkMarkdown, cleanMarkdown, inspectMarkdown, persistentNodeExecutable, sameDirectory, smudgeMarkdown } from '../assets/markdown-toc/MarkdownToc.mjs';
 
 const scriptPath = fileURLToPath(new URL('../assets/markdown-toc/MarkdownToc.mjs', import.meta.url));
 const start = '<!-- jobs-toc:start -->';
@@ -60,6 +60,20 @@ function temporaryRepository(t) {
   fs.writeFileSync(path.join(root, '.gitattributes'), '/README.md filter=jobs-markdown-toc\n');
   return { root, globalConfig, run, git, cli };
 }
+
+test('repository boundaries use directory identity when path casing differs', t => {
+  const repo = temporaryRepository(t);
+  assert.equal(sameDirectory(repo.root, path.join(repo.root, 'Scripts')), false);
+  assert.equal(sameDirectory(repo.root, path.join(repo.root, 'global.gitconfig')), false);
+  const uppercase = path.join(path.dirname(repo.root), path.basename(repo.root).toUpperCase());
+  if (fs.existsSync(uppercase)) assert.equal(sameDirectory(repo.root, uppercase), true);
+  if (process.platform === 'win32') {
+    assert.match(repo.root, /^[a-z]:/i);
+    const toggledDrive = (repo.root[0] === repo.root[0].toUpperCase()
+      ? repo.root[0].toLowerCase() : repo.root[0].toUpperCase()) + repo.root.slice(1);
+    assert.equal(sameDirectory(repo.root, toggledDrive), true);
+  }
+});
 
 test('Homebrew selects only a stable launcher for the running keg', { skip: process.platform === 'win32' }, t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jobs-toc-node-prefix-'));

@@ -5,7 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cleanMarkdown, smudgeMarkdown, inspectMarkdown } from '../assets/markdown-toc/MarkdownToc.mjs';
+import { cleanMarkdown, smudgeMarkdown, inspectMarkdown, sameDirectory } from '../assets/markdown-toc/MarkdownToc.mjs';
 
 const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/markdown-toc');
 const DIRECTORY = '.jobs-markdown-toc';
@@ -101,12 +101,12 @@ function main(args) {
     let installedConfig;
     const written = new Map();
     try {
-      if (fs.realpathSync(git(root, ['rev-parse', '--show-toplevel']).trim()) !== root) throw new Error('Git 根不匹配。');
+      if (!sameDirectory(git(root, ['rev-parse', '--show-toplevel']).trim(), root)) throw new Error('Git 根不匹配。');
       const directory = path.join(root, DIRECTORY);
       if (fs.existsSync(directory) && (fs.lstatSync(directory).isSymbolicLink() || !fs.existsSync(path.join(directory, 'manifest.json')))) {
         throw new Error('工具目录已存在但没有本工具清单，保留现场。');
       }
-      if (fs.existsSync(directory) && fs.realpathSync(git(directory, ['rev-parse', '--show-toplevel']).trim()) !== root) throw new Error('工具目录属于嵌套独立 Git，保留原状。');
+      if (fs.existsSync(directory) && !sameDirectory(git(directory, ['rev-parse', '--show-toplevel']).trim(), root)) throw new Error('工具目录属于嵌套独立 Git，保留原状。');
       const stateFile = path.resolve(root, git(root, ['rev-parse', '--git-path', 'jobs-markdown-toc.json']).trim());
       const targets = [path.join(root, '.gitattributes'), path.join(directory, 'MarkdownToc.mjs'), path.join(directory, 'manifest.json'), path.join(directory, 'README.md'), stateFile];
       for (const file of targets) {
