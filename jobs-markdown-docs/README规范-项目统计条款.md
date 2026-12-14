@@ -33,7 +33,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-本规范规定软件工程项目顶层 `README.md` 的编写要求。
+本规范规定软件工程项目的统计口径。JobsProds 产品根 README 的内容按 [jobs-product-readme](../jobs-product-readme/SKILL.md) 编排，统计表放在对应项目报告中。
 
 > 对软件工程项目，不仅仅要有代码地图（`.codegraph`），顶层目录下也要有 `README.md`（和 `.codegraph` 目录平级）。
 

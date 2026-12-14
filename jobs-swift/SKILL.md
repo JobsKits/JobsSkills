@@ -36,6 +36,9 @@ description: 当任务涉及 Swift 语法、系统类创建工厂、JobsSwiftDSL
 
 涉及界面实现时，加载 [Swift GUI 实现规范](../jobs-gui/references/platforms/swift.md)。
 
+- UIKit／SwiftUI 的主题色集中在宿主现有语义色表。保持调用 API 稳定，分别沿用窗口有效 traits 或环境 colorScheme；具体见[全局语义色](../jobs-gui/SKILL.md#semantic-theme-colors)。
+- Jobs Swift 业务使用已有的闭包接口接收事件。JobsIM 的进程内通知统一用 JobsByUIKit 的 NSObject+通知：发送用 `post`，接收用 `onNotification`，保持通知名、对象过滤、载荷及交付队列。实例订阅由宿主持有，`removeNotification` 按名称解除该宿主的闭包订阅。同名订阅需要分别解除时，使用返回独立 `JobsNotificationToken` 的入口，保留 token 并在各自生命周期边界取消。控件、手势及其它事件复用 Swift 基座已提供的闭包入口，业务层不写 `#selector` 或 `onSelector`。按回调生命周期选择捕获方式，防止循环引用、重复绑定或提前注销。嵌套逃逸闭包按任务完成所需的对象逐层表达强弱持有关系，并验证页面退出后资源得到释放、仍须完成的工作能够收尾。系统推送权限与调度仍归 UserNotifications。
+
 ## 一、<span id="swift-writing"><u>[**Swift**](https://www.swift.org/)</u> 写作规范</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 ### 1.1、<span id="dsl-principles">Jobs DSL 总体思想</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
@@ -64,11 +67,12 @@ description: 当任务涉及 Swift 语法、系统类创建工厂、JobsSwiftDSL
 - Swift / OC 两侧面对同一个 Apple API 或同一个 Jobs 自建模型语义时，应尽量保持 DSL 名称、参数语义、调用顺序平行；发现一侧缺失时，优先补齐缺失侧，而不是在业务代码里回退到裸赋值。
 - “一镜到底”覆盖 Swift 中所有已支持 Jobs 点语法 / 链式语法的对象，包括 Model、配置对象、请求对象和业务基础对象。在同一个创建闭包、懒加载闭包、配置方法或连续配置语义中，主对象变量只能作为整条链的起点出现一次；后续必须继续 `.byXxx(...)`、`.jobsXxx(...)` 或其它返回当前主对象的点语法，不得再出现第二段 `object.byXxx(...)`、`object.method(...)` 或 `object.property = ...`。
 - 子对象配置不用 `object.child.xxx` 另起一条链。优先在父对象真实属性层提供并使用 `byXxxBlock(...)`、`byXxx { child in ... }` 或等价闭包 DSL；子对象在闭包内同样只起链一次，闭包结束后返回父对象继续原链。
-- 若现有 DSL 返回 `Void`、降级成父类或无法从子对象回到主链，先在属性真实归属层补齐“返回 `Self` / 当前具体对象”的 DSL 或父子对象闭包 DSL，再改调用方；不得以“API 暂时不够”为由保留重复起链或裸赋值。
+- 若现有 DSL 返回 `Void`、降级成父类或无法从子对象回到主链，先在属性真实归属层补齐“返回 `Self` / 当前具体对象”的 DSL 或父子对象闭包 DSL，再改调用方。第三方类型缺入口时，在 Jobs 自有的适配层为该类型增加链式扩展，内部调用第三方实际提供的 setter 或方法，保留其配置顺序和副作用。
 - 真正的查询取值、控制流分支、系统 / 第三方回调中无法保持同一主对象的参数、值类型 `inout` 构建器，以及明确的终止动作可以独立表达；终止动作必须位于链尾。连续多个返回 `Void` 的终止动作按真实接收者分别调用。外部构建器遵循其原生语义，不为表面单链强行拼接。
 - 全量回归时运行 `scripts/audit_swift_application_chains.rb <Swift 主工程与 JobsByPods 源码目录...>`，定位同一语义块中重复起链、已有 DSL 覆盖的裸赋值与裸方法。审计必须使用 `scripts/jobs_swift_ownership.rb` 确认 Jobs 所有权，并排除 `Pods/`、`ManualBySwiftPods@Pods/`、生成代码、供应商源码和归属不明文件；命中一种对象后继续反扫其它对象类型，不只修用户举例的控件。
 - 当一条链中先调用父类 DSL 会导致返回类型降级时，必须先完成当前类本层 DSL，再进入父类 DSL；如果后续仍需要回到子类能力，应补充能返回 `Self` / 主对象的 DSL，而不是拆成第二个接收者调用。
 - 写 DSL 示例、[**Xcode**](https://developer.apple.com/xcode) 代码片段和工程配置文档时，点语法以行为最小单位提行书写，方便按行删除或注释。跟在某一行 DSL 后面的解释统一用两根双斜杠 `//`；单独成行的段落说明统一用三根双斜杠 `///`。
+- 懒加载属性和局部对象的创建与配置可以由单个表达式完成时，直接从相应的工厂或构造器续接返回 `Self` 的 DSL。省去仅为设置属性再返回同一对象的局部变量、立即执行闭包及显式 `return`。组件的配色、文案、回调和静态约束按配置顺序成链，回调沿用所需的弱捕获。确需创建闭包时，就地配置传入的实例，并在此绑定一次性手势和无障碍操作，避免重新访问同一懒属性。导航项等依赖宿主就绪的挂载在相应生命周期完成一次。依赖数据、主题或权限的更新留在实际变化时执行。
 - 写 Swift 代码、DSL 示例或 `lazy var` 代码块前，先核对实际封装 API，再查看公共 CodeSnippets 中是否已有可复用的 Xcode 代码块；代码块未过时时，优先沿用其命名、占位符和链式组织方式。
 - 如果本轮更新了 Swift 侧封装、JobsSwiftDSL、事件闭包或固定写法，必须同步检查并反哺公共 CodeSnippets 里的相关 `.codesnippet`，让代码块示例跟真实 API 保持一致；不要让片段继续传播旧封装、旧命名或散落赋值写法。
 - 公共 CodeSnippets 里的 Swift 代码片段默认采用“全暴露写法”：列全常用配置、操作和兼容分支，优先使用 Jobs 已验证的封装，供使用者按需求删减。完善片段后按同一写法反扫应用层，将 Jobs 自维护范围内已受 DSL 覆盖的裸赋值和 API 调用收口。
@@ -82,6 +86,9 @@ description: 当任务涉及 Swift 语法、系统类创建工厂、JobsSwiftDSL
 - 工程文档和 CodeSnippets 都不是 API 权威源。更新前必须以 Jobs 自维护源码、公开入口和可运行 Demo 核对真实签名；相关 `.codesnippet` 至少使用 `plutil -lint` 校验。
 
 ### 1.2、<span id="file-foundation">文件基座与依赖导入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+- 每个 Demo 列表有自己的真实目录。列表 Cell 如果再打开一级列表，就再建该子列表目录，逐层归档，直到能单独运行的最小 Demo。
+- 每个最小 Demo 的页面、专用模型、控件和资源集中在一个功能目录，允许直接用列表名称命名中文目录。公共组件按共同职责归位。导航栏只显示通顺的功能名称，去掉冗余的「Demo」或「的 Demo」，保留类名、测试标识和导航路由。
 
 - Jobs 自己维护的 <u>[**Swift**](https://www.swift.org/)</u> 文件顶部注释必须使用完整 Jobs 模板：第一行文件名，第二行模块名，第三行空注释行，第四行 `Created by Jobs on yyyy年M月d日，星期X.`。新建文件、迁移文件、整理旧文件或用户点名头注释不规范时，都要补齐；不要保留只有文件名和模块名的简化头。文件头注释区域和 `import` 导入区域之间必须保留一个空行，不能让注释块的最后一行 `//` 紧贴 `import`。
 
@@ -102,9 +109,21 @@ description: 当任务涉及 Swift 语法、系统类创建工厂、JobsSwiftDSL
 - 本地 Swift Pod / Swift 工程源码遵循“类型或成组文件用同名目录包裹”：一个类型的主 `.swift`、同名 extension、资源适配文件，或混编时同一基名的 `.h` / `.m` 成组文件，不在功能目录根部平铺散落；用不含后缀名的稳定名称建目录，例如 `JobsRefreshConfig/JobsRefreshConfig.swift`。聚合入口、README、podspec、Package 清单等根入口文件可以留在根部。
 - `Core` 只放代码且只能有一层真实目录，禁止磁盘上出现 `Pod名@Pods/Core/Core/...`，也不要用 podspec / Package / Xcode 分组再虚拟包一层 `Core`。移动后同步 podspec / Package / Xcode 引用、README / SwiftDoc 和 Development Pods 展示。
 - `Resource` 和 `Core` 平级，承载 `*.plist`、`*.xcprivacy`、图片、字体、音视频、`*.bundle`、`*.xcassets`、`*.strings`、`*.json` 等非代码资源；`Resource` 是真实磁盘目录，不是 podspec / Package 虚拟分组，没有资源时不强制创建。
-- <u>[**Swift**](https://www.swift.org/)</u> 文件头部注释、`import` 区域、正文区域三者之间各空一行；普通单行 `import` 彼此紧凑，不留空行。
-- 平台导入块、普通 `import`、纯导入用途的 `#if canImport(...)` 块之间各空一行。
-- `typealias` 等平台差异声明写在正文区域，和 `import` 区域之间保留一行空行；如果 `canImport` 块包住类、扩展、`@main` 或其它业务代码，则按业务条件编译处理，不当成导入块移动。
+- <span id="swift-import-layout"></span>Jobs 自维护的 <u>[**Swift**](https://www.swift.org/)</u> 源码将导入紧凑排成一段。文件头、导入区和正文之间各空一行，导入区内的来源组、普通语句和纯导入条件编译块紧邻排列。
+- 导入先排系统框架，再排外源第三方依赖，最后排 `JobsByPods` 与同工程的 Jobs 自维护模块。每组按模块名长度从短到长，同长度保留原有相对次序。系统导入行省略说明，第三方和 Jobs 自维护模块在行尾用对齐的 `//` 写简短中文用途说明。同一文件的导入说明使用同一起始列。
+- 保留 `#if`／`#elseif`／`#else` 的分支归属与平台可用条件，以及 `@testable`、`@_exported`、`@preconcurrency` 等导入属性。在同一分支内分类和排序。单一来源的纯导入块可整体归入对应组。混合来源的条件块保留分支边界，按分支整理。条件编译块含有 `typealias`、类、扩展、`@main` 或业务代码时整体属于正文。
+
+  ```swift
+  import UIKit
+  import Foundation
+  #if canImport(SnapKit)
+  import SnapKit         // 约束布局
+  #endif
+  import JobsByUIKit     // UIKit 控件封装
+  import JobsSwiftBlock  // 闭包类型封装
+  ```
+
+- 整理后核对导入集合、条件和属性保持原义，运行 Swift 解析或工程构建。适用于 UIKit、SwiftUI 及 JobsIM iOS 的主工程、自维护本地 Pods 和测试源码。
 - 本地 Pod 化框架按真实依赖显式引入。`JobsSwiftBlock` 提供闭包封装；未由已验证桥接入口重新导出的依赖须显式导入。缺依赖时先检查 `Podfile` 和本地 Pods。
 
 #### 1.2.1、<span id="switch-case-comments">`switch` / `case` 分支注释</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
@@ -130,28 +149,28 @@ description: 当任务涉及 Swift 语法、系统类创建工厂、JobsSwiftDSL
 
 ### 1.4、<span id="readable-layout">可读性优先的提行与缩进</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- 多参数函数 / 方法声明逐参数提行，`init`、`subscript` 同样处理。外层或复杂的多参数调用（包括初始化调用）默认采用同一写法：首参数保留在首行，后续参数各占一行并对齐首参数，右圆括号跟随末参数。短小的内层调用按下文聚合，不按参数个数机械地逐层拆行。
+- 多参数函数、方法、初始化器及下标的声明，在左括号或左方括号后换行，每个形参独占一行并相对声明缩进一级。结束括号独立成行，退回声明所在层级。
+- 多参数调用的首个实参紧跟左括号，后续实参在逗号后换行，参数标签或无标签实参的起始列对齐首个实参。右括号跟最后一个实参。初始化器调用、下标访问及内层调用采用相同排法，内层按自己的首个实参对齐。长实参和复合条件在表达式内部按语义展开。
+- 有尾随闭包时，最后一个实参后接右括号和闭包开头，例如 `) { [weak self] in`。捕获项保持完整，闭包正文相对调用所在行缩进一级，结束花括号退回调用层。保留原有参数标签、顺序和捕获方式，以 Swift 解析或编译核对。
 
   ```swift
-  func animateOut(panel: UIView,
-                  dimming: UIView,
-                  finalFrame: CGRect,
-                  completion: @escaping () -> Void) {
-      // 动画正文按语句提行。
+  func applyColor(
+      to label: UILabel,
+      using traits: UITraitCollection
+  ) {
+      label.byTextColor(
+          IMUI.foreground.resolvedColor(with: traits)
+      )
   }
   ```
 
-- 外层展开，内层短小表达式聚合：嵌套调用中，能一眼看懂的轻量值计算或短值构造可以保留一行，减少阶梯状留白，突出外层操作和各参数的语义。内层只有少量短参数（字面量、变量、短成员读取或简单前缀表达式），不含更深调用、closure、复杂运算、注释，且聚合后整行仍舒展时，优先作为一个完整单元阅读；不只按 `min` / `max` 名称判断。长命名参数、复杂构造、业务动作与需要独立说明的内容继续展开。先按原表达式识别短内层，不递归把外层整棵调用树压回一行；函数声明、实现块、继承列表和 DSL 的展开规范保持不变。
-
   ```swift
-  @discardableResult public func byMinuteInterval(_ v: Int) -> Self {
-      minuteInterval = max(1,
-                           min(v,30))
-      return self
+  private lazy var emojiButton = composerIcon("face.smiling",
+                                              key: "composerEmoji",
+                                              id: "chat.composerEmoji") { [weak self] in
+      self?.toggleComposerPanel(.emoji)
   }
   ```
-
-  此处 `min(v,30)` 是短小的内层单元，外层 `max` 仍按参数提行。短几何值构造等同样可以聚合，带标签参数保留清楚的字段分隔；参数一旦变长、出现注释或嵌套计算，就继续展开，而不是套用固定的一行或多行模板。
 
 - 纯格式刷新只改空白、换行和缩进；语句之间仅用于分隔的分号可改为换行，字面量中的分号不动。保留参数标签、顺序、类型、默认值、属性标记、泛型、closure 签名及全部实现；字符串 / 多行字面量、注释内容和生成区不做机械拆行。修改前保存当前磁盘基线，修改后核对 token、字面量、注释与语法树等价（仅规范化语句分隔分号），执行变更文件语法检查及 `git diff --check`，不以格式任务顺带改 API 或逻辑。范围仍限主工程及 `JobsByPods/` 的 Jobs 自有源码，外援 Pod 与所有权不明源码排除。
 - OC / Swift 代码以人工阅读和维护为目标，函数 / 方法、条件分支、循环、closure / Block、懒加载和配置代码正常提行、逐层缩进；不把完整实现压到一行，不用分号串联多个动作；多变量声明拆为逐条声明。此规则取代旧的 `};return` 紧凑规则：块结束后 `return` 独立成行；OC 保留语句所需分号，Swift 不为压缩代码添加分号。
@@ -164,15 +183,17 @@ description: 当任务涉及 Swift 语法、系统类创建工厂、JobsSwiftDSL
       return self
   }
 
-  func sel(_ comp: Int,
-           _ row: Int) {
+  func sel(
+      _ comp: Int,
+      _ row: Int
+  ) {
       picker.selectRow(row,
                        inComponent: comp,
                        animated: false)
   }
   ```
 
-- 类型定义的多个继承类型 / 协议逐项提行：第一个类型留在冒号后，后续类型各占一行并对齐第一个类型；泛型内部的逗号不作为继承列表分隔符。适用于 `class`、`struct`、`enum`、`actor`、`protocol` 和 `extension` 的继承 / 遵循列表。类型定义左花括号与首个正文成员之间保留一个空行；多行定义头仍把左花括号跟在最后一个继承类型后。空类型与下面的短纯 `case` 枚举不强造空白正文。
+- 多个继承类型逐项提行，每行一个。首项留在冒号后，后续项分别对齐首项。有父类时，各协议从父类的下一行起各占一行。泛型内部的逗号属于泛型参数列表。适用于 `class`、`struct`、`enum`、`actor`、`protocol` 和 `extension` 的继承 / 遵循列表。类型定义左花括号与首个正文成员之间保留一个空行；多行定义头仍把左花括号跟在最后一个继承类型后。空类型与下面的短纯 `case` 枚举不强造空白正文。
 
   ```swift
   public final class BRDatePicker: BRBasePicker<Date>,
@@ -183,7 +204,14 @@ description: 当任务涉及 Swift 语法、系统类创建工厂、JobsSwiftDSL
   }
   ```
 
-- DSL 仍保持同一对象的一条链，但每个配置动作单独一行；链式语义不是把整条链横向挤在一行。纯表达式或长参数按可读性分行，不改变求值顺序、捕获策略、返回类型、异常与生命周期行为。
+- 同一接收者的配置组成一条链。首个 DSL 动作与接收者同一行，后续每个动作单独一行，相对链的起始行缩进一级，同级点号对齐。含多参数或闭包的动作先完成其内部排版，下一个动作回到同级点号的位置。保留求值顺序、捕获策略、返回类型及生命周期。
+
+  ```swift
+  view.byBackgroundColor(IMUI.composerFill)
+      .byBorderWidth(1)
+      .byCornerRadius(Self.composerRadius)
+  ```
+
 - 提行以真实语法为界：`if` / `guard` 等头部表达式中，尾闭包后的成员调用若移到下一行会改变解析，保留安全的同行连接 `}.member(...)`；不能为了外观强拆链条或改写表达式。普通语句中的链式动作仍按上述规则展开。
 - 这是一类全局可读性问题，用户指出一处紧凑写法时，应反扫当前任务归属工程的 Jobs 自维护范围并统一整改，排除外援、生成代码和未点名的来源工程；同步修正相关示例和 CodeSnippets。检索 `};return` / `}return`、同一行多个语句、单行函数 / closure / Block、同一行多个 DSL 配置作为候选，人工剔除字符串、注释及合法语法后修正；使用语法检查和必要构建验证，不靠换行数量宣称完成。
 

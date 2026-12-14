@@ -20,16 +20,18 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
     - [1.2.2、结构化状态与体检色彩](#structured-status-health-colors)
   - [1.3、交互约定](#jobs-toc-heading-7)
     - [1.3.1、交互选择统一使用 fzf，子层可返回](#script-fzf-selection)
-  - [1.4、Homebrew / MacOS 环境](#jobs-toc-heading-9)
+    - [1.3.2、执行前按左方向键返回上一页配置](#script-config-back)
+  - [1.4、Homebrew / MacOS 环境](#jobs-toc-heading-10)
   - [1.5、脚本同名包装、平台与宿主命名](#script-package-naming)
-  - [1.6、Shell 验证](#jobs-toc-heading-11)
-  - [1.7、脚本运行策略与自检定义](#jobs-toc-heading-12)
+  - [1.6、Shell 验证](#jobs-toc-heading-12)
+  - [1.7、脚本运行策略与自检定义](#jobs-toc-heading-13)
     - [1.7.1、依赖链完整性与条件式自愈](#dependency-self-healing)
     - [1.7.2、SDK 与必需依赖的持续自动获取](#sdk-acquisition-retry)
     - [1.7.3、Flutter SDK 下载前网络检测与自动选路](#flutter-sdk-network-routing)
     - [1.7.4、Homebrew 下载网络检测与自动选路](#homebrew-network-routing)
     - [1.7.5、Homebrew 安装记录预检与失效链接修复](#homebrew-keg-link-repair)
-  - [1.8、Sourcetree 自定义动作脚本兼容](#jobs-toc-heading-18)
+    - [1.7.6、CocoaPods 下载回退](#cocoapods-network-routing)
+  - [1.8、Sourcetree 自定义动作脚本兼容](#jobs-toc-heading-20)
   - [1.9、网络代理选择、回溯与恢复](#network-proxy-recovery)
   - [1.10、部署与反部署脚本成对](#paired-deployment-rollback)
 - [二、WindowsOS 启动和冷启动验收](#windows-native-bootstrap)
@@ -306,9 +308,18 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 将“已选择 / 返回上一层 / 取消流程 / 空选 / 选择器失败”分别传递给调用方；使用专用退出码或显式动作标志，不能把 fzf 通用中断码或空输出一律当作返回，也不能让返回标志混入业务结果。使用 `--expect=left` 时，即使当前查询无匹配、退出码为 `1`，仍应先解析明确的返回键，再判断空选。返回与取消均不得触发下载、克隆、写入或依赖业务选择的其它动作。
 - 多层选择使用循环或明确的状态编排，不通过递归重跑整段业务实现返回。返回后保留仍有效的上层选择和查询；上层目标改变时清除依赖它的下层结果，避免沿用旧版本 / 文件。全部选择和确认完成后再执行业务，不能先执行一部分再让用户返回修改选择。
 - 选择完成形成待执行计划，按[普通脚本运行确认](#script-run-confirmation)或[危险操作门禁](#script-dangerous-confirmation)执行。依赖选择结果才能确定的风险和范围，在执行前展示并按相应规则确认。
+
 - 验证时使用隔离业务命令并在真实 TTY 中覆盖自动发现的唯一／多候选／缺失分支、单选、多选、全选／清空、逐层 `←` 返回、重新进入、修改上层后重新选择、空选、取消及失败传播；必选面板额外覆盖零勾选直接空格、移动光标后空格、已有选集且光标在未选项、清空后空格、操作行及无匹配，确认不漏选、不误增选。实际走完仅用空格、回车、方向键和 Tab 的正常路径，确认业务结果正确，取消／返回／失败没有真实业务副作用。核对 README 中按键、来源、默认值、必要的文字输入例外及依赖与实现一致；静态搜索到按键名称或通过 `zsh -n` 不能代替交互行为验证。
 
-### <span id="jobs-toc-heading-9" data-jobs-toc="v2">1.4、[**Homebrew**](https://brew.sh/) / MacOS 环境 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+#### 1.3.2、<span id="script-config-back">执行前按左方向键返回上一页配置</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+- 一次操作在生效前经过多个交互配置页时，凡存在实际显示过的上一页，当前页都显示“← 返回上一页配置”或具体页名。覆盖 fzf、参数或目录输入、回车继续／跳过以及执行前确认。左方向键立即返回一页，无需再按回车。首屏自述、自动取值及被显式参数跳过的页面不计入配置历史。
+- 在待执行计划内返回。保留仍有效的选项，切换上层后清除依赖旧值的下层状态。危险确认仍需重新取得明确授权。操作已经开始后，只在尚未执行的独立阶段内提供配置回退。纯自动化、构建钩子和没有上一配置页的提示沿用原有输入契约。首层允许取消时，可明确将左键作为取消键。
+- fzf 用明确的回退键结果。原生行输入用能整键识别左方向键的终端接口，例如 zsh 的局部 ZLE 键表或 PowerShell 的 `[Console]::ReadKey`，同时保留普通输入、回车、取消和 EOF 语义。方向键产生独立的导航结果，不能作为非空回答、危险确认词、空行默认值或可执行参数；只有交互终端启用。
+- 收到明确的返回键后，先在当前控制终端消费这次按键连发和已排队的回车，再显示上一页并等待新输入。等候及连续输入均要有界，终端读入状态须恢复。纯文本模式仍可识别方向键时，保留按键处理。fzf 和文本输入均应区分普通／应用光标模式与终端发送的常见修饰键序列。
+- 用隔离业务与真实 PTY 或目标控制台验证：拆开发送方向键字节、左键连发、左键紧跟回车、先输入部分文字再按左键、连续逐页返回、修改上游后重选、取消和 EOF。确认排队的回车不会推进、看到上一页后新按的回车仍正常、回退前未执行待办业务。已有文档与内置提示同步更新。
+
+### <span id="jobs-toc-heading-10" data-jobs-toc="v2">1.4、[**Homebrew**](https://brew.sh/) / MacOS 环境 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - [**Homebrew**](https://brew.sh/) 相关脚本必须识别 Apple Silicon 和 Intel：
 
@@ -355,7 +366,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 读取 shebang 时兼容末尾 CR，只将已识别的 zsh／bash／sh 映射到对应系统 Shell，并以数组调用，不 `eval` 任意解释器文本。已识别的文本脚本不要求目标有执行位；其它目标仅在本来可执行时直接转交，否则清楚报错，不自动 `chmod`。
 - 同步转交用 `exec` 与独立的 `"$@"` 保留参数边界、stdin/stdout/stderr、交互能力和真实退出码，不 `source` 业务、不拼接参数字符串、不后台重复启动。GUI 唤起与终端生命周期按[桌面应用启动规则](../jobs-gui/references/shell/桌面应用安装与启动.md)，不把异步启动器的退出状态当成业务结果。
 
-### <span id="jobs-toc-heading-11" data-jobs-toc="v2">1.6、Shell 验证 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-12" data-jobs-toc="v2">1.6、Shell 验证 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - Shell 脚本优先做静态检查：
 
@@ -367,7 +378,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 修改路径定位或 App 启动入口时，把完整交付目录复制到不同位置、改名后，从无关工作目录验证仍能定位自己的脚本与资源；覆盖空格、中文路径及依赖真实缺失分支。跨机分发场景另外用夹具模拟 App 与外置目录分离，核对包内资源、显式目录及选择 / 取消行为；夹具通过、系统真实 AppTranslocation、AirDrop 接收后的另一台电脑启动分别声明验证状态，不以普通复制冒充真实跨机验收，也不以真实安装 / 卸载代替寻址测试。
 
 
-### <span id="jobs-toc-heading-12" data-jobs-toc="v2">1.7、脚本运行策略与自检定义 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-13" data-jobs-toc="v2">1.7、脚本运行策略与自检定义 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 本节只补充 1.3 中自述 / 交互规则的运行策略：入口脚本必须先进入 `show_script_intro_and_wait()` 或等价函数；确认前不得执行环境安装、文件写入、Git 索引修改或其它真实业务。
 - 日志初始化、`setopt`、`trap` 注册、参数解析、路径切换等准备逻辑要排在自述确认之后；确需提前准备的展示变量，只能下沉到无副作用的展示准备函数中。
@@ -472,7 +483,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 虚拟设备启动入口先完成所选平台的宿主环境体检、正式兼容更新检查、缺失组件获取与配置，并复检成功后再启动；用户已明确授权的该流程不再要求另找配置入口。更新以官方可验证目录及兼容约束为准，不用固定已知版本、路径存在或仅显示版本冒充“已检查最新”；无法取得更新目录、许可、账号或权限未满足时，显示具体阻塞，不能报告就绪。只更新本目标需要的启动组件，保留既有实例、数据、镜像版本和显式工具路径；不能为列出／启动模拟器先改业务工程 SDK、生成平台源码或绕过插件适配，业务运行门禁在选定设备后另行执行。网络获取沿本节持续重试，确定的本地错误／用户取消正常停止，不能为重试重复创建或启动实例。
 - 入口已声明并获准的必需依赖获取默认自动执行；下载失败、断流、网络超时等可重试的获取失败后持续重试，不设默认次数或总时长上限，不要求用户确认下载、确认重试或重新启动脚本。正常结束条件是获取并验证成功，或用户主动取消、停止进程；确定的本地阻断按本节下述边界处理，取消信号与取消退出码不得被重试循环吞掉。
 - 每次尝试可设置合理的连接／停滞超时，超时只结束本次尝试，随后自动重试。不要沿用短时健康探测的总超时反复掐断仍在传输的大文件；提供有上限的等待退避，避免空转与刷屏，等待期间同样可中断。
-- 保留已下载且可安全续传的内容，复用缓存；残缺克隆、压缩包与安装分别验证，不能见目录就当成功，也不能为重试清空共享缓存或用户已有 SDK。普通流程切换来源、版本或代理不能隐式发生；Flutter SDK 和 Homebrew 分别按 [Flutter SDK 选路](#flutter-sdk-network-routing)及 [Homebrew 选路](#homebrew-network-routing)选择并显示实际路线，仍遵守显式配置与网络作用域规则。
+- 保留已下载且可安全续传的内容，复用缓存；残缺克隆、压缩包与安装分别验证，不能见目录就当成功，也不能为重试清空共享缓存或用户已有 SDK。中国大陆的下载入口须预置可信镜像。按 [Flutter SDK](#flutter-sdk-network-routing)、[Homebrew](#homebrew-network-routing) 和 [CocoaPods](#cocoapods-network-routing) 的实际下载对象准备备选路线，显示来源与切换原因，遵守显式配置与进程作用域。
 - 重试边界只包围可重入的必需依赖获取／补齐步骤，不能反复执行整个构建、安装 App 或其它业务副作用。重试前重新核对下载目标卷及本步预算。确定的参数错误、版本不存在／不兼容、磁盘不足、目标写入失败、权限与许可证／认证问题须如实标明，等待用户处理或明确失败；不得伪称网络重试或自动绕过授权。系统异步安装器接管后持续复检并在就绪后自动续行，避免重复启动安装器，不把“已启动安装器”当作就绪；安装器内部网络由官方界面管理时明确该边界。
 - 真实进度同步显示并追加日志，保留各次尝试的对象、来源、版本、目标、退出码、重试次数与下次间隔；机器可读输出单独保存。在交互终端提示持续重试及主动结束方式，不伪造进度，不用成功状态掩盖尚未就绪的环境。
 - 修改右键 SDK 行为时核对双端、独立入口、聚合同包副本与首次启动的隐式下载路径；同步脚本自述和 README。隔离验证至少覆盖连续失败后成功、超过旧次数仍重试、单次超时后恢复、下载中及等待中取消、缓存保留、确定的本地错误，以及业务仅在环境成功后执行一次。源码、已安装菜单和真实网络获取分别声明验证范围。
@@ -480,8 +491,10 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 #### 1.7.3、<span id="flutter-sdk-network-routing">Flutter SDK 下载前网络检测与自动选路</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - 所有自维护 Flutter SDK 获取入口都必须在实际下载前检测当前网络，再决定本任务使用的下载路线；覆盖 FVM、直接安装、首次调用补齐 Dart／引擎、平台预缓存、鸿蒙 Flutter、生成到工程的启动器及自有 CI 安装阶段等直接／间接入口，不能只修一个右键菜单。管理器若实际通过 Flutter 的 Dart shim 启动，版本／元数据查询前也须先准备它自己的运行时；升级先保证当前 SDK 能执行，再检测目标 SDK 来源，不能用目标最新归档的探测代替旧 engine 首次自举。独立／AOT 管理器和健康本地 SDK 直接复用，不为没有下载需求的流程强制增加联网前提。独立包、聚合包和同类副本同步，保留用户 fork 与原有业务差异。
+- 最新 stable 查询也要有备选。先请求官方 Storage 清单或同一对象的 Google JSON API，超时或响应无效时尝试另一个官方地址，再取 Flutter 文档列出的国内镜像。按 stable 提交和架构匹配发布记录，显示成功来源；只有镜像可达时标明镜像时间，不能用缓存或镜像时间戳证明官网当前最新。用独立输出接收每次请求，失败响应不能成为下一路线的结果。
 - 下载前先显示 SDK 名称、项目声明版本、实际 SDK 版本／路径、系统架构及已知 engine／提交。目标 Dart 版本必须来自与目标 engine 对应的可信元数据；尚未取得时明确说明，不能把 `.old` 或过期缓存当作本次目标。来源、路线、选择原因与实际进度一起进入脱敏日志。
 - 显式 SDK 源、包源、代理及其空值优先保留；不能因测速慢而静默覆盖它们。未受显式配置约束的自动模式，可比较官方源、官方文档列出的可信镜像及当前已配置的本机代理路线；不固定代理端口，不引入未知公共代理，不改写私有仓库／鸿蒙 fork 地址。只能对可确认等价的版本、架构、制品路径和元数据切换镜像，不能把 SDK 二进制与 Git 仓库获取当成同一种来源。
+- FVM 从 Git 安装与引擎制品下载分别选路。默认官方 Git 不可达时，用独立发布清单验证候选镜像正式标签对应的完整提交，再将已验证的源码交给 FVM。保留用户配置和仓库 origin。Homebrew 安装 Flutter cask 时，应按 cask 的架构、归档路径和 SHA-256 核对 Flutter 发布记录；缓存通过校验后只调用一次安装。[清华 Flutter Git 镜像](https://mirrors.tuna.tsinghua.edu.cn/help/flutter-sdk.git/)
 - 使用有界、小流量的真实请求检测连接、TLS、首字节和传输情况；只做 HEAD、只测端口或收到错误页面不能算下载路线可用。制品 Range 探测核对状态、范围、字节数与可得的可信摘要／标识，不把忽略范围的整包响应用于测速；探测写入独立临时位置，不接触正在续传的 SDK 文件。
 - 将探测结果和所选环境限定于本任务及子进程，短时复用，避免每个文件重复测速；路线失效或缓存过期时重新检测。全部候选因网络不可用时退避重测，沿用 SDK 持续获取规则，不带病进入构建，也不能只报一次失败就退出。环境注入不能写入系统代理、Shell 启动文件、全局 Git 或其它持久配置，结束后自然恢复原环境。
 - SDK 共享缓存只能由一个有效获取任务写入；已有写者时明确显示并等待，可主动取消，不能为抢锁杀掉其它有效任务。超时与取消清理本轮完整子进程树，防止父进程退出后遗留下载；确认损坏的本次缓存保留可核对副本后再重新获取，不用不同来源的字节盲目拼接。
@@ -491,6 +504,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 
 - Homebrew 首次安装、仓库／索引更新及公式、cask、bottle 实际下载前，先按当前操作探测所需的来源。遇到 DNS、连接、TLS、断流、持续超时或明显低速时，自动切换到已声明且探测可用的链路，再重试实际获取。普通脚本先遵守[可选升级确认](#optional-tool-upgrade)，只读检查、复用健康环境或跳过升级且无需下载时直接继续。
 - 安装器、Homebrew／tap 的 Git 仓库、公式 JSON API、bottle／镜像仓库与 cask 上游各自探测。优先保留用户显式配置的来源、代理和空值。自动模式在本轮已声明的官方备用地址、有可核实出处的等价镜像及已配置并获准的代理路线中选路。用限时、小流量的真实请求验证对应协议及目标；下载时核对版本、架构、制品路径和可验证的签名或摘要。
+- 国内候选须覆盖安装器本身及对应仓库。可核对中科大每日同步的安装器或清华的 install.git，对照同版本内容后再执行。包下载用 Homebrew 自己校验 API 和 bottle，安装只执行一次。[中科大安装说明](https://mirrors.ustc.edu.cn/help/brew.git.html) · [清华 bottle 镜像](https://mirrors.tuna.tsinghua.edu.cn/help/homebrew-bottles/)
 - 优先使用当前命令及子进程的注入方式，按[代理作用域与恢复规则](#network-proxy-recovery)处理，保留私有 tap、认证和显式配置。使用 `HOMEBREW_BREW_GIT_REMOTE`／`HOMEBREW_CORE_GIT_REMOTE` 前须核对当前 Homebrew 行为，部分 `brew update` 实现会把这两个变量写进仓库的 `origin` 和 fetch 配置。临时选路应采用经验证不会持久改写配置的方式，或使用隔离副本。
 - 全部可用链路失效时，只对可重入的必需获取按[持续自动获取](#sdk-acquisition-retry)退避重测，保留可安全复用的缓存并允许 Ctrl+C 取消。可选更新尝试已声明的备选链路后仍失败时，记录真实失败并复检本机依赖，就绪即可继续。部分 tap 更新成功仍须检查整体退出状态及失败对象。权限、认证、磁盘和制品校验失败分别诊断。
 - 显示实际对象、脱敏来源、切换原因、重试与最终使用的链路。隔离验证应覆盖主链路失败、备用链路恢复、全部断流、取消、显式来源／代理保留、配置无持久变更，以及更新跳过时不进行升级探测。探测成功后仍须验证真实获取结果。
@@ -504,7 +518,13 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 同一已验证故障只定向处理一次。操作后复核活动链接及实际版本目录，再调用业务所需工具执行最小用例。失败保留真实命令状态及前后路径，按原流程的阻断／降级边界处理。用户取消、只读、离线禁装或纯净模式保持原有约束。
 - 把验证过的实现内嵌到各自脚本，运行时不读取专项文档或工程外函数库。用隔离 Cellar、假 Homebrew 及中文空格路径验证健康、断链恢复、并发写入、权限或版本异常、拒绝／取消、命令失败及复检失败。正式入口、运行环境实测和隔离验证分开记录。[JobsDocs Homebrew 安装记录检查与修复范本](</Users/jobs/Documents/GitHub/JobsDocs/🔥Shell脚本代码片段.md/Shell脚本代码片段.md#homebrew-keg-link-repair>)
 
-### <span id="jobs-toc-heading-18" data-jobs-toc="v2">1.8、Sourcetree 自定义动作脚本兼容 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+#### 1.7.6、<span id="cocoapods-network-routing">CocoaPods 下载回退</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+- 安装 CocoaPods 命令行工具时，Homebrew 渠道按公式和 bottle 选路，RubyGems／Bundler 渠道按选定 gem 及其依赖选路。
+- 执行 `pod install` 时分别处理公共 Specs 索引与 Pod 源码。优先复用现有缓存。预置有维护方说明的等价下载地址，核对对象、版本及可用摘要。保留工程锁文件、私有 Specs／Git 地址、认证范围和显式源。
+- 网络失败后的切换只对当前命令生效。用隔离夹具验证主源失败后实际下载成功、用户取消以及私有源保留。[RubyGems 镜像说明](https://mirrors.tuna.tsinghua.edu.cn/help/rubygems/) · [CocoaPods 公共 Specs CDN](https://cdn.cocoapods.org/)
+
+### <span id="jobs-toc-heading-20" data-jobs-toc="v2">1.8、Sourcetree 自定义动作脚本兼容 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 新增、修改或重命名 Jobs 的 Sourcetree 自定义动作脚本、动作登记或安装配置时，必须先读取同级附件 [Sourcetree 脚本路径与挂载规则](./Sourcetree脚本路径与挂载规则.md)，执行固定双位置同步、菜单挂载、寻址和验证要求。
 - 裸脚本改为同名目录，或修复 Sourcetree 暂存／Commit 的旧路径删除报错时，必须执行[文件与同名目录迁移的暂存保护](../jobs-git-repository/SKILL.md#git-file-directory-staging)，按真实索引判断精确删除或无需写入，不机械补 `git rm -r`。

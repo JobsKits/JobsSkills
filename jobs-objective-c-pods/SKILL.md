@@ -42,7 +42,11 @@ description: 当任务涉及 Objective-C 语法、系统类创建工厂、本地
 
 > 本技能由 `💻JobsCodexConfigs/AGENTS.md` 拆分而来，保留原有 Jobs 工作规范。只有当前任务命中本技能描述时才加载本文件，避免把所有细则长期塞进全局上下文。
 
+安装 CocoaPods CLI 或获取公共 Specs 与 Pod 源码时，按实际渠道预置国内镜像并保留工程锁文件与私有源。见 [CocoaPods 下载回退](../jobs-macos-shell/SKILL.md#cocoapods-network-routing)。
+
 涉及界面实现时，加载 [Objective-C GUI 实现规范](../jobs-gui/references/platforms/objective-c.md)。
+
+主题角色接入既有 JobsThemeCenter、JobsThemeColor 和宿主主题资源。旧主题包缺少新角色时提供可读回退，控件继续通过原 API 取色。 主题交互见[全局语义色](../jobs-gui/SKILL.md#semantic-theme-colors)。
 
 ## 一、<span id="objective-c-local-pods">[**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) / 本地 Pods 工程规范</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -75,6 +79,10 @@ description: 当任务涉及 Objective-C 语法、系统类创建工厂、本地
 - 模板中的文件名必须匹配当前文件真实名称，例如 `PDFView+DSL.m`；模块名优先写当前类、分类或所属 Pod / 模块的稳定名称，不确定时先参考同目录同类文件，不要机械写成占位的 `JobsClass`。
 
 ### 1.2、<span id="file-organization">文件组织与类边界</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+- 每个 Demo 列表有自己的真实目录。列表 Cell 如果再打开一级列表，就再建该子列表目录，逐层归档，直到能单独运行的最小 Demo。
+- 每个最小 Demo 的页面、专用模型、控件和资源集中在一个功能目录，允许直接用列表名称命名中文目录。公共组件按共同职责归位。导航栏只显示通顺的功能名称，去掉冗余的「Demo」或「的 Demo」，保留类名、测试标识和导航路由。
+- 最小 Demo 目录内仍按类或分类的完整基名存放对应 `.h` / `.m` / `.mm`。
 
 - 默认坚持“一个文件一个类”。除非是 `NS_INLINE`、小型 `typedef`、私有枚举、协议声明、极短生命周期的匿名 category，或者确实必须和主类共生的编译期兼容声明，否则不要把多个 `@interface` / `@implementation` 写进同一个 `.h` / `.m` 文件。
 - 拆出来的类必须使用真实类名文件名、完整 Jobs 文件头、独立 `@interface` / `@implementation`，公开 API 放 `.h`，实现细节留 `.m`。不要为了省事写在调用方 `.m` 顶部形成“局部类”。

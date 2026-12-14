@@ -42,8 +42,6 @@
 
 ## 三、<span id="single-demo-directory">唯一 Demo 目录</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- 每个 Jobs 自维护的 Flutter App 工程统一用 `lib/demos/` 收纳工程内的演示。沿用 Swift 工程的 `Demo@名字` 命名。名字用中文功能名或框架正式名称，目录内放实际入口、专属组件、模型、生成配套文件、资源和说明。
-- 同一框架或主题有多项演示时，将子目录收进一个 `Demo@专题名`，首页从专题进入编号列表，再由子项打开具体页面。组内序号按教学顺序维护。子项保留稳定 ID 和独立调试入口。跨专题共享的示例复用同一实现。
-- 合并旧 Demo 目录时，先核对转发目标和独有文件，再更新源码引用、目录登记、资源声明、测试和运行入口。确认功能和资料已有去向后移除旧目录。多功能共用的组件、资源和独立包按各自职责维护。
+- 工程内 Demo 的存放、命名、教学分组、独立入口和迁移检查统一按 [Flutter Demo 目录与目录记录](../../../jobs-dart-flutter/Flutter目录与源码注释规范.md#flutter-demo-directory) 执行。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

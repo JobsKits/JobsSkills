@@ -93,6 +93,8 @@ Git 对软链接只保存“目标路径字符串”，不保存链接目标的�
   └── README规范-项目统计条款.md
   ```
 
+- [jobs-product-readme](./jobs-product-readme/SKILL.md) 负责 JobsProds 产品根 README 和父产品总览的内容，挂接在 `JobsProds/AGENTS.md`。
+
 ## 六、<span id="software-project-workflow">软件项目从零到一</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - 独立入口：[jobs-software-project](./jobs-software-project/SKILL.md)，可通过 `$jobs-software-project` 调用，接收原始需求、采用默认原生或用户指定的前端路线、生成留白／红字文档，并在用户补填后进行二次回归。
@@ -114,5 +116,7 @@ Git 对软链接只保存“目标路径字符串”，不保存链接目标的�
 - UI UX Pro Max 的入口由同一提交的官方 Codex 模板以全局模式生成，脚本使用 `~/.agents/skills/ui-ux-pro-max/scripts/search.py`，保留完整数据、脚本与参考资料；不依赖 Claude 专属环境变量。[**UIKit**](https://developer.apple.com/documentation/uikit)／[**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) 未列为其专项技术栈，只复用通用设计规则，由既有 Jobs 语言 Skill 落地。
 - Impeccable 保留完整 `agents/`、`reference/` 和 `scripts/`，附带经官方摘要核验的 [**MacOS**](https://www.apple.com/macos/) arm64 引擎 `0.1.22`；未安装自动 hooks，也未运行 live 模式。其它平台可按上游启动器机制获取对应固定版本引擎。
 - [`jobs-gui`](./jobs-gui/SKILL.md) 是 Jobs 自有界面任务的唯一 Skill 入口，涵盖桌面、手机／平板、Web／H5、小程序。业务体验、平台实现、认证切换、汉字动效、桌面管理面板与 GUI 验收均由其[任务路由](./jobs-gui/SKILL.md#gui-reference-routing)加载。外源 Skill 提供设计与评审补充，语言及工程 Skill 负责独立的技术规则。
+
+- 移动与前端语言入口包括 [Android Java](./jobs-android-java/SKILL.md)、[Android Kotlin](./jobs-android-kotlin/SKILL.md)、[HarmonyOS ArkTS](./jobs-harmony-arkts/SKILL.md)、[HarmonyOS 仓颉](./jobs-harmony-cangjie/SKILL.md)、[JavaScript 与 TypeScript](./jobs-javascript-typescript/SKILL.md)。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

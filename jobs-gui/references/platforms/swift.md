@@ -34,7 +34,7 @@
 
 - 从零启动或重建 Swift 原生 iOS 项目时，读取[原生工程蓝本与专项要求](../../../jobs-software-project/软件项目开发与交付规范.md#ios-native-baseline)，以 Swift UIKit 基础工程为蓝本，优先复用 JobsByPods；布局用 SnapKit，业务网络统一 JobsNetworking。前端路线尚未确认或仍在需求补填阶段时，先按 [jobs-software-project](../../../jobs-software-project/SKILL.md)询问选型并生成留白／标红文档。已有明确 SwiftUI 或其它项目方案不静默替换，普通局部修改不触发重建；DSL、Podfile 和挂载细节继续按 [Swift 语言规范](../../../jobs-swift/SKILL.md)与 [Pod 工程规范](../../../jobs-podspec/SKILL.md) 执行。
 - 控制器文件尤其不能顺手塞 model、cell、view、helper class。发现 `*VC.swift`、`ViewController*.swift`、`*Cell.swift` 里混入独立类型时，优先拆成独立文件，并按真实职责放到同目录或 `Model` / `View` / `Cell` 子目录。
-- <u>[**Swift**](https://www.swift.org/)</u> 文件最顶层优先写系统基础框架判断，再引入 Jobs 本地 Pod 化框架；不要把 `UIKit` / `AppKit` 分散到业务代码中。
+- <u>[**Swift**](https://www.swift.org/)</u> 界面文件的导入按[导入区排版](../../../jobs-swift/SKILL.md#swift-import-layout)。`UIKit`／`AppKit` 的平台判断统一收在文件顶部。
 
   ```swift
   #if os(OSX)
@@ -42,13 +42,11 @@
   #elseif os(iOS) || os(tvOS)
   import UIKit
   #endif
-
-  import JobsByUIKit
-  import JobsSwiftBlock
-
   #if canImport(SnapKit)
-  import SnapKit
+  import SnapKit         // 约束布局
   #endif
+  import JobsByUIKit     // UIKit 控件封装
+  import JobsSwiftBlock  // 闭包类型封装
 
   final class DemoVC: BaseVC {
   }
@@ -259,7 +257,7 @@
 
 - `viewDidLoad` 只做主流程编排：导航栏配置、视图唤醒、数据绑定、首屏请求。不要把子视图创建、约束、事件、业务判断全部堆进去。
 - 控制器统一继承 `BaseVC`。除非项目已有更具体的 Jobs 基类，否则不要直接继承 `UIViewController`。
-- 推荐控制器结构按职责分块：系统导入、本地框架导入、类声明、懒加载属性、生命周期、导航栏配置、UI 装配、事件响应、业务方法。
+- 控制器依次写导入区、类声明、懒加载属性、生命周期、导航栏配置、UI 装配、事件响应和业务方法。
 - 视图创建、`byAddTo` 约束、`byVisible(YES)` 唤醒、`jobsSetupGKNav` 导航栏配置，应保持 Jobs 项目现有链式风格，除非用户明确要求切换成原生写法。
 
 

@@ -101,6 +101,7 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodul
 
 ### 1.7、<span id="repository-readme-contract">每个 Git 仓库的 README 与脚本概述</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
+- JobsProds 产品根 `README.md` 的结构与精简边界交由 [jobs-product-readme](../jobs-product-readme/SKILL.md) 管理。子目录职责由对应文档承接。
 - Jobs 自维护的每个实际 Git 工作树根目录都必须有 `README.md`，父仓、子模块和嵌套独立仓库同样适用；父仓文档不能替代子仓文档。识别 `.git` 目录和有效指针文件，并以实际工作树根目录去重，不把每个被 Git 跟踪的普通子目录都当成独立仓库。
 - 已有 `README.md` 就在原文上增量补齐，不另建平行说明、不覆盖用户改动；缺失时才创建。遵循[不限格式的原文保护规则](../jobs-markdown-docs/SKILL.md#existing-document-preservation)：整理目录和格式不代表获准全文重写，修改前留快照、改后核对用户明确授权删除范围之外的实质内容仍在。README 必须说明当前真实目录结构及主要目录职责，可用简短目录树或路径 / 职责表；子仓标清独立管理关系并链接其 README，缓存、产物和第三方目录按实际边界说明。
   - 用户指出原文缺失、或本地版本不足以确认时，不能只以本地 `HEAD` 为保留基线；读取用户指定远程的真实默认 / 指定分支并保存内容快照，再比较工作区、本地历史与远程原文。远程读取只作查证，优先在临时目录取内容，不借恢复执行业务工作树的覆盖、重置、提交或推送。

@@ -32,6 +32,8 @@ description: 当任务涉及已有文档的增量编辑与内容保护（不限�
 
 > 本技能由 `💻JobsCodexConfigs/AGENTS.md` 拆分而来，保留原有 Jobs 工作规范。只有当前任务命中本技能描述时才加载本文件，避免把所有细则长期塞进全局上下文。
 
+JobsProds 的产品根 README 及父产品总览遵循 [jobs-product-readme](../jobs-product-readme/SKILL.md) 的内容规则。本 Skill 继续负责格式、链接、图表和其它目录文档。
+
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、[**Markdown**](https://markdown.cn) 文档（`*.md`） <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 ### <span id="jobs-toc-heading-3" data-jobs-toc="v2">1.1、整体风格 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
