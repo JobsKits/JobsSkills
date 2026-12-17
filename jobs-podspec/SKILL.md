@@ -23,6 +23,7 @@ description: 当任务涉及 CocoaPods、Podfile / Podfile.deps 书写与对齐�
   - [1.6、xcconfig 与校验](#podspec-xcconfig-validation)
     - [1.6.1、Podfile / Podfile.deps 解耦、展示与脚本边界](#podfile-dependencies)
     - [1.6.2、iOS 安装与构建挂载脚本的 README 强制同步](#ios-script-readme-sync)
+    - [1.6.3、Pod Install 与 Pod Update 四类入口联动](#ios-pod-entry-pairing)
   - [1.7、JobsPodspecKit.rb / 样例 \*.podspec 蒸馏规则](#podspec-kit-template)
 
 </details>
@@ -238,12 +239,22 @@ description: 当任务涉及 CocoaPods、Podfile / Podfile.deps 书写与对齐�
 
 #### 1.6.2、<span id="ios-script-readme-sync">iOS 安装与构建挂载脚本的 README 强制同步</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- 凡新增或修改挂载到 `pod install` 的外援脚本，或 Xcode 编译 / 编译后的挂载脚本，必须在同一任务更新受影响项目根目录的 `README.md`。触发范围包括脚本本体、调用参数、环境变量、开关、执行条件、顺序和挂载配置；不能只改脚本或只更新脚本目录的说明。移除挂载时同步删除或修正文档中的自动执行声明。
+- 凡新增或修改挂载到 `pod install` 或 `pod update` 的外援脚本，或 Xcode 编译 / 编译后的挂载脚本，必须在同一任务更新受影响项目根目录的 `README.md`。触发范围包括脚本本体、调用参数、环境变量、开关、执行条件、顺序和挂载配置；不能只改脚本或只更新脚本目录的说明。移除挂载时同步删除或修正文档中的自动执行声明。
 - 固定栏目：Swift 项目写入“项目配置支持”，OC 新、老项目写入“特色一览”，优先合并现有“安装与构建自动挂载脚本”小节。记录当前完整行为，不堆叠变更日志。
 - 每项记录脚本入口与相对路径、实际挂载位置、触发时机、执行行为、产物及覆盖规则、日志位置、依赖与迁移要求、执行 / 跳过条件、同步或异步方式，以及失败是否阻断安装或构建；不存在的能力不得推断补写。
 - 对照 `Podfile`、podspec 的 `script_phase`、`project.pbxproj` 的 Build Phases、共享 Scheme 的 Pre-actions / Post-actions 与脚本实现核实，只检查实际受影响入口。区分安装前置、`post_install`、`post_integrate`、目标构建阶段和整个 Scheme 构建后动作；不能把最后一个 Build Phase 写成“整个项目编译成功后的回调”，也不能把仅存放在目录内的脚本写成已挂载。
 - 共用脚本或跨仓挂载变化必须逐一核对受影响的 Swift、OC 新、OC 老工程，并同步各自 README；保留实际挂载差异，不为文档一致而新增未授权挂载。文档同步不扩大第三方源码修改权限。
 - 交付前完成脚本行为与 README 对账、相对链接存在性及 `git diff --check` 检查，说明更新了哪些 README、做了何种验证。未执行 `pod install` 或构建时如实注明；不得仅为验证文档触发安装、构建或外援脚本副作用。
+
+#### 1.6.3、<span id="ios-pod-entry-pairing">Pod Install 与 Pod Update 四类入口联动</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+- **触发与方向**。改动任一命令、入口或共用子任务的调用、输入、输出、日志、进度、退出码时，同时检查 `pod install` 和 `pod update` 的下列四类入口。沿真实调用链修复所有受影响的副本，已有共同实现的只改一处并逐入口验证。保留各项目原有依赖、完整与基础模式、安装专属任务及交互边界，不为对齐展示增加维护操作。
+- **六个工作区**。以本机 `~/Documents/GitHub/` 为定位起点，核对 `JobsBaseConfig/JobsBaseConfig@Jobs{OC,Swift,SwiftUI}BaseConfigDemo` 三个工程、`JobsOCBaseConfigDemo@ByPods`、`JobsBaseConfig/JobsBaseConfig@JobsFlutterBaseConfigDemo/ios`、`JobsProds/JobsIM/代码/项目代码/项目代码/iOS`。路径迁移时从菜单配置和工程目录反查，运行脚本使用相对路径。
+  1、**Xcode Behaviors**。核对实际挂载的 `Scripts/ScriptsByPods/【MacOS@Xcode】🫘当前工程Pod Install.command/` 与同级 `Pod Update` 同名包，跟踪 OC 的 `Cocoapods相关脚本`、符号链接或转发脚本直至真实实现。保留空回车基础模式与大写 `YES` 完整模式，交互式 PIF 恢复直接回车放行。
+  2、**手动终端**。从各工程 `Podfile` 所在目录直接执行的两个命令都要覆盖。查 `Podfile`、`Scripts/ScriptsByPods/jobs_pod_output.rb/jobs_pod_output.rb` 及实际调用的报告、Unity、Flutter、CodeGraph 和 Skills 脚本，防止绕开外层包装时丢失提示或重复打印结论。
+  3、**Sourcetree**。反查 `~/Library/Application Support/SourceTree/actions.plist` 中 `Pod_Install`、`Pod_Update` 各自的 `@终端` 与 `@Sourcetree` 动作及 `$REPO` 传参。按[双位置规则](../jobs-macos-shell/Sourcetree脚本路径与挂载规则.md#dual-locations)平行维护 `~/SourceTree.command/SourceTree@MacOS` 与 `JobsGenesis/JobsCommand@SourceTree/SourceTree@MacOS` 的脚本包、说明和登记模板，逐份 `cmp`。应用内窗口无交互时保留纯文本和真实状态。
+  4、**Finder 右键 → iOS 开发辅助工具**。查 `JobsGenesis/OS@Extension/MacOS@Extension/【MacOS】iOS 开发辅助工具` 的 `JobsIOSTools/IOSToolsLauncher/IOSToolsLauncher.swift`（Install 直连终端）及 `Scripts/Tools/` 下的 `【MacOS】DispatchIOSTools.zsh` 和 `【MacOS】⬆️Pod_Update.command` 同名包。核查实际注册的 `/Applications/Jobs自定义右键菜单.app/Contents/Applications/JobsIOSTools.app` 中的资源、签名与注册路径，区分源码、已部署和真实菜单验证。
+- **验收**。输入前先显示并刷新唯一明确的提示。同一次运行复用已通过的 Homebrew 检查，清理等独立选择保留。终端成功项（含已安装 Skills）与成功结论绿色，跳过黄色，失败红色，失败优先且保留原退出码。下载等待时同一行旋转竖线，克隆另起一行绿色循环 `.`、`..`、`...`。非交互日志无动画和 ANSI。使用模拟命令和伪终端分别验证成功、部分跳过、失败、取消和重定向，同轮对照[挂载说明](#ios-script-readme-sync)。不为展示测试触发真实安装或更新。
 
 ### 1.7、<span id="podspec-kit-template">`JobsPodspecKit.rb` / 样例 `*.podspec` 蒸馏规则</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

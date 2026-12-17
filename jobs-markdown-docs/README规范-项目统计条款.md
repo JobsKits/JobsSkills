@@ -231,7 +231,7 @@
 
 ## <span id="jobs-toc-heading-16" data-jobs-toc="v2">四、项目定位 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-这是 `README.md` 第一屏内容，统计写得再细也不能替代它：
+按[项目 README 固定顺序](./SKILL.md#project-readme-header)，将项目定位放在 `[toc]` 后的前言或正文开头。统计表不能代替以下信息。
 
 1、项目名称与一句话简介
 

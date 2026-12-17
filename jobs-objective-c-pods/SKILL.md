@@ -225,22 +225,35 @@ description: 当任务涉及 Objective-C 语法、系统类创建工厂、本地
 
 ### 1.9、<span id="readable-layout">可读性优先的提行与缩进</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- OC / Swift 代码以人工阅读和维护为目标，函数 / 方法、条件分支、循环、closure / Block、懒加载和配置代码正常提行、逐层缩进；不把完整实现压到一行，不用分号串联多个动作；多变量声明拆为逐条声明。此规则取代旧的 `};return` 紧凑规则：块结束后 `return` 独立成行；OC 保留语句所需分号，Swift 不为压缩代码添加分号。
-- closure / Block 的参数与捕获列表放在开头，Swift 的 `in` 同行，正文从下一行开始，右花括号独立收口；正文每条语句 / 布局约束独立一行。嵌套分支继续展开，不能只拆最外层却留下紧凑内层。无参数或隐式参数的 closure 同样按块排版。
-- DSL 仍保持同一对象的一条链，但每个配置动作单独一行；链式语义不是把整条链横向挤在一行。纯表达式或长参数按可读性分行，不改变求值顺序、捕获策略、返回类型、异常与生命周期行为。
-- 这是一类全局可读性问题，用户指出一处紧凑写法时，应反扫当前任务归属工程的 Jobs 自维护范围并统一整改，排除外援、生成代码和未点名的来源工程；同步修正相关示例和 CodeSnippets。检索 `};return` / `}return`、同一行多个语句、单行函数 / closure / Block、同一行多个 DSL 配置作为候选，人工剔除字符串、注释及合法语法后修正；使用语法检查和必要构建验证，不靠换行数量宣称完成。
+- OC 函数、方法、条件分支、循环、Block、懒加载和配置代码逐层缩进。每个动作、每条布局约束和每个变量声明各占一行，不把完整实现压成一行。Block 的参数放在开头，正文从下一行开始，嵌套分支和无参数 Block 同样展开。
+- 同一作用域内，`return` 紧跟完整代码块结束的 `}` 时，把 `return` 提到该行末尾，写成 `};return 表达式;` 或 `};return;`。使用一个英文分号，`}`、`;`、`return` 之间不留空格。已有分号就复用。没有紧跟 `}` 的 `return` 仍独占一行。遇到行尾注释、两者之间的注释或预处理指令时保留分行，不跨语法边界拼接。
 
   ```objc
-  return ^__kindof NSMutableParagraphStyle *(CGFloat value) {
-      @jobs_strongify(self)
-      if (@available(iOS 7.0, *)) {
-          self.defaultTabInterval = value;
-      }
-      return self;
-  };
+  static NSData *encode(NSDictionary *request) {
+      if (![NSJSONSerialization isValidJSONObject:request]) {
+          return nil;
+      };return [NSJSONSerialization dataWithJSONObject:request options:0 error:nil];
+  }
   ```
 
-- [**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) 的 `*.h` / `*.m` / `*.mm` 中，`@interface`、`@implementation` 的完整声明与内容区之间，以及内容区与 `@end` 之间均保留一个空行；`@end` 与后续声明 / 实现也用空行分隔。类、Category、匿名扩展统一遵守；声明跨行或带 ivar 区时保持完整语法结构，不在宏续行、注释、字符串和生成区机械插行。
+- `init` / `initWith…` 中，给 `self` 赋父类初始化结果后立即判断 `self` 时，合写为 `if (self = [super init]) {`，不把赋值单列一行。带参数的父类初始化保留原 selector 和实参。初始化成功后才设置实例变量，最后在分支外写 `};return self;`。
+- `@implementation` 的完整声明与首段实际代码之间隔一行。没有注释就留一个空行。有说明时，备注或注释不算实际代码，直接放在声明和首段代码之间，前后都不额外插空行。末段实际代码与 `@end` 之间留一个空行。
+
+  ```objc
+  @implementation JMDBConnection
+  // 您好
+  - (instancetype)initWithHandle:(NSString *)handle {
+      if (self = [super init]) {
+          _handle = handle.copy;
+          _released = dispatch_group_create();
+          dispatch_group_enter(_released);
+      };return self;
+  }
+
+  @end
+  ```
+
+- `@interface` 的完整声明与内容区之间、内容区与 `@end` 之间各留一个空行。`@end` 与后续声明或实现之间也留一个空行。以上规则适用于 `*.h` / `*.m` / `*.mm` 中的类、Category 和匿名扩展。跨行声明和 ivar 区保持完整，不在宏续行、注释、字符串和生成区机械插行。
 
   ```objc
   @interface AFSecurityPolicy (Extra)
@@ -275,7 +288,19 @@ description: 当任务涉及 Objective-C 语法、系统类创建工厂、本地
   @end
   ```
 
-- 纯格式刷新只改空白、换行和缩进，不改 selector、类型、宏、Block、调用顺序或实现。修改前以当前磁盘内容留基线，修改后核对非空白 token、字面量、注释和预处理续行不变，并执行 `git diff --check`。适用于 OC 新旧主工程及 Jobs 自建 `JobsByPods/`；外援 Pod、供应商、生成代码和所有权不明源码继续按 1.1 排除，不因示例使用第三方类名而修改其上游源码。
+- DSL 仍保持同一对象的一条链，每个配置动作单独一行。纯表达式或长参数按可读性分行，不改变求值顺序、捕获策略、返回类型、异常与生命周期行为。
+
+  ```objc
+  return ^__kindof NSMutableParagraphStyle *(CGFloat value) {
+      @jobs_strongify(self)
+      if (@available(iOS 7.0, *)) {
+          self.defaultTabInterval = value;
+      };return self;
+  };
+  ```
+
+- 用户指出紧凑写法时，在当前工程的 Jobs 自维护 OC 代码中排查并修正同类问题，同步修正相关示例和 CodeSnippets。检查 `}return`、块后另起一行的 `return`、拆开的初始化赋值与判断、同一行多个动作、单行函数或 Block、同一行多个 DSL 配置。保留符合上文的 `};return`，人工排除字符串、注释及合法语法。排除外援、生成代码和未点名的来源工程，执行语法检查和必要构建。
+- 纯格式刷新只改空白、换行和缩进，不改 selector、类型、宏、Block、调用顺序或实现。修改前以当前磁盘内容留基线，修改后核对非空白 token、字面量、注释和预处理续行不变，并执行 `git diff --check`。补 `};return` 的分号或将初始化赋值移入 `if` 涉及 token 变化，须单独核对差异并做语法检查，确认父类初始化只调用一次，返回路径与执行顺序不变。适用于 OC 新旧主工程及 Jobs 自建 `JobsByPods/`。外援 Pod、供应商、生成代码和所有权不明源码继续按 1.1 排除，不因示例使用第三方类名而修改其上游源码。
 
 ### 1.10、<span id="dsl-principles">Jobs DSL 总体思想</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

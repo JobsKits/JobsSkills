@@ -23,7 +23,7 @@
 
 ## 一、<span id="scope">适用路径与裸露定义</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- 项目范围为 `JobsGenesis/OS@Extension/`。两端总入口分别位于 `MacOS@Extension/` 和 `WindowsOS@Extension/`。一级独立功能目录分别使用 `【MacOS】Jobs*` 和 `【WindowsOS】Jobs*`，安装面板、构建入口和 README 按实际目录定位。
+- 项目范围为 `JobsGenesis/OS@Extension/`。两端总入口分别位于 `MacOS@Extension/` 和 `WindowsOS@Extension/`。一级功能目录保留 `【MacOS】` 或 `【WindowsOS】` 前缀，后接对应安装面板的中文功能名。去掉开头的装饰图标与首尾空白，路径分隔符改为全角同形字符。功能 ID、工程、二进制和注册标识独立于目录名。更名同步调整两端清单、总面板、独立包、测试、构建入口和文档。
 - “裸露”指脚本直接放在所属仓库或功能目录内，与该目录的 `README.md` 平级；不再额外创建与脚本完整文件名相同的文件夹。
 - 本规则覆盖下文列出的本端总管理入口，以及 `OS@Extension` 下各独立功能目录中的 `.command` / `.cmd` 管理入口；不将该例外扩大到其它脚本、独立交付包或其它仓库。
 
@@ -36,8 +36,8 @@
 
 - 各子功能继续通过独立物理文件夹解耦；一个管理入口统一提供本功能的安装 / 更新与卸载，直接放在对应功能文件夹内，与其 `README.md` 平级。例如：
 
-  - macOS `【MacOS】JobsFileCreator/【MacOS】管理新建文件Finder扩展.command`
-  - Windows `【WindowsOS】JobsHiddenFilesToggler/Manage.cmd`
+  - macOS `【MacOS】新建文件/【MacOS】管理新建文件Finder扩展.command`
+  - Windows `【WindowsOS】显示 ／ 隐藏文件/Manage.cmd`
 
 - 上述入口不能因“一脚本一目录”或整理 README 再套同名文件夹，也不能把不同功能的入口移到一个公共目录。公开入口可唤起同名 `.app` / `.vbs`，内部 worker 收于本功能 `Scripts/`；保留原 `.command` / `.cmd` 入口及完整独立包能力，不再恢复成对的公开安装、卸载脚本。
 
@@ -46,7 +46,7 @@
   ├── MacOS@Extension/
   │   ├── README.md
   │   ├── 【MacOS】🧩管理Finder扩展.command
-  │   └── 【MacOS】JobsFileCreator/
+  │   └── 【MacOS】新建文件/
   │       ├── README.md
   │       ├── 【MacOS】管理新建文件Finder扩展.command
   │       └── Scripts/
@@ -54,7 +54,7 @@
   └── WindowsOS@Extension/
       ├── README.md
       ├── 【Windows】🧩管理资源管理器扩展.cmd
-      └── 【WindowsOS】JobsHiddenFilesToggler/
+      └── 【WindowsOS】显示 ／ 隐藏文件/
           ├── README.md
           ├── Manage.cmd
           └── Scripts/

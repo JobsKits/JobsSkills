@@ -45,7 +45,7 @@
 
 ## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、安装与升级能力同步 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-- `scripts/【MacOS】update.command/【MacOS】update.command` 是全员升级入口。工具安装入口新增、删除或调整安装能力时，同轮维护升级入口的对应能力，并按 [两个 update 入口同轮对账](../jobs-macos-shell/系统右键菜单双端与独立安装规范.md#environment-update-exception) 核对 Finder 侧。
+- `scripts/【MacOS】update.command/【MacOS】update.command` 是全员升级入口。工具安装入口新增、删除或调整安装能力时，同轮维护升级入口的对应能力，并按 [update 各入口同轮对账](../jobs-macos-shell/系统右键菜单双端与独立安装规范.md#environment-update-exception) 核对 Finder 和 Windows 桌面入口的适用项。
 - 写或改这个仓库的脚本时，要随时对照安装与升级两个入口：安装负责“从无到有”，升级负责“已有环境持续更新”，两者覆盖的工具链和交互顺序应尽量一致。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>
