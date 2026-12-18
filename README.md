@@ -98,6 +98,7 @@ Git 对软链接只保存“目标路径字符串”，不保存链接目标的�
 ## 六、<span id="software-project-workflow">软件项目从零到一</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - 独立入口：[jobs-software-project](./jobs-software-project/SKILL.md)，可通过 `$jobs-software-project` 调用，接收原始需求、采用默认原生或用户指定的前端路线、生成留白／红字文档，并在用户补填后进行二次回归。
+- [关键链路探针](./jobs-software-project/软件项目开发与交付规范.md#runtime-probes)从首次需求摸排开始设计，随功能首版接入，一级验收检查告警、定位与恢复。
 - [开发与交付规范](./jobs-software-project/软件项目开发与交付规范.md)和[可补填模板](./jobs-software-project/项目需求与开发评审模板.md)由该 Skill 集中维护；文档、Flutter、Python、Shell、OC、Swift 与 Podspec 技能按命中范围引用，不重复保存规范全文。
 - 项目部署按[依赖最新版检查与健康体检](./jobs-software-project/软件项目开发与交付规范.md#deployment-dependency-health)执行；UI 工作按[现用外源技能与换机恢复](./jobs-gui/references/project-delivery/外源UI技能与恢复.md)实际采用适用指导，版本依据仍归公约及安装锁。
 

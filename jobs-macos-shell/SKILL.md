@@ -83,6 +83,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
   ```
 
 - 脚本引用项目内文件、资源、目标目录或配套脚本时，必须以脚本自身目录（如 `SCRIPT_DIR`）或明确计算的项目根目录为基准构造相对路径，不依赖启动时的工作目录；禁止把开发机绝对路径（如 `/Users/...`、`/home/...` 或盘符路径）固化为运行依赖。用户配置、缓存和临时目录从 `HOME`、`TMPDIR` 等运行环境动态解析；系统约定目录或命令路径、运行时解析得到的绝对路径及用户显式传入路径可按需使用。
+- 本机私有目录、个人工具安装位置等可选来源统一由一个函数收集，只保留一处可屏蔽的调用。通用流程先用空集合初始化，屏蔽调用后仍可独立工作。函数内按实际用途检查路径存在、类型、读写／执行权限和安全边界，缺失、不可用或越界则跳过，不自动创建、不扩扫父目录。用户显式配置优先。用临时主目录验证存在、缺失、链接、显式覆盖和屏蔽调用。
 
 - 脚本路径和日志路径按 Jobs 标准写法：
 
@@ -220,15 +221,15 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 每个可独立运行的文本脚本都必须内置简明自述，不能把 `README.md`、网络文档或外部模板作为唯一说明来源。配套 `README.md` 负责运行前的扩展说明，不能替代脚本内置自述。
 - 交互脚本每次运行时先打印内置自述，按[普通脚本运行确认](#script-run-confirmation)或[危险操作门禁](#script-dangerous-confirmation)取得确认后再执行真实业务。独立终端中的 Sourcetree 脚本同样适用。
 - 由 Sourcetree 自定义动作实际发起的脚本属于明确例外：仍然打印内置自述，但动作进程不能等待回车或发起任何交互，必须完成参数校验后连续执行或转交独立终端；需要危险确认时遵循 1.8 的终端承接规则。
-- 内置自述保持简明扼要，至少说明脚本名称、核心用途、主要影响范围和取消方式；高风险脚本还应点明关键风险与日志位置。
-- <span id="context-menu-intro-title">系统右键转交终端时</span>，自述首行红色加粗显示用户实际点击的菜单项，取对应语言下的可见名称。以参数或环境变量传输文本，终端只渲染一次。独立执行沿用脚本自述标题，纯文本环境保留名称。
+- 逐项核对实际入口、默认值、可选操作、写入点和退出条件。首屏用几行说明做什么、影响谁、有什么风险和日志去向。清理脚本点明清理对象，区分默认与可选、直接删除与移入废纸篓。去掉空泛模板、重复开场和过时承诺，详细按键移到对应步骤或 README。
+- <span id="context-menu-intro-title">系统右键转交终端时</span>，自述首行绿色加粗显示用户实际点击的菜单项（如当次动态磁盘容量），取对应语言下的可见名称。以参数或环境变量传输文本，终端只渲染一次。独立执行沿用脚本自述标题，纯文本环境保留名称。
 
-- `.command` 的运行时自述统一视觉层级：脚本标题、分节标题使用红色加粗（`\033[1;31m`）；序号后的说明正文使用蓝色且不加粗（`\033[0;34m`），其余自述正文同样保持蓝色常规字重。每行结束使用 `\033[0m` 复位，正文必须显式清除前一标题的粗体，不能沿用通用日志函数的粗体蓝色 / 紫色样式。
+- 交互脚本首屏用绿色显示标题、分节和正文。支持 ANSI 时标题可用 `\033[1;32m`，正文用 `\033[0;32m`，每行末尾 `\033[0m` 复位。PowerShell 按宿主能力使用绿色。实际提问与运行日志仍按各自规则显示。
 - 颜色仅作用于自述展示，不改写业务日志的成功 / 警告 / 错误配色，也不改变原有确认和运行策略。兼容既有编号；新增自述使用 `1、` 等中文顿号编号。缺少自述的自有入口需先补齐用途、影响范围及适用的运行确认，再进入真实业务；仅供 `source` 的模块不增加阻塞交互，转发入口复用内层自述，避免重复确认。
-- 自述颜色必须保留纯文本降级：Sourcetree、非 TTY、`TERM` 为空 / `dumb` 或设置 `NO_COLOR` 时，不输出 ANSI 转义码。只过滤纯展示输出，禁止把含 `read`、状态赋值或业务操作的整段函数放进管道。验证时隔离运行展示片段，检查红色粗体标题、蓝色非粗体编号正文及纯文本输出；不得为预览配色执行安装、清理、推送等真实业务。
+- 自述颜色必须保留纯文本降级：Sourcetree、非 TTY、`TERM` 为空 / `dumb` 或设置 `NO_COLOR` 时，不输出 ANSI 转义码。只过滤纯展示输出，禁止把含 `read`、状态赋值或业务操作的整段函数放进管道。验证时隔离运行展示片段，检查绿色标题和正文、复位及纯文本输出。TTY 检测要针对最终展示端，避免把管道中间的标准输出误判为无色终端；不得为预览配色执行安装、清理、推送等真实业务。
 
   ```shell
-  # 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+  # 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
   jobs_intro_style() {
     local intro_color=0
     if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
@@ -247,29 +248,26 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
         title = (!numbered && (role == "title" || heading))
         if (role == "auto" && !seen && !numbered) title = 1
         if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-        printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+        printf "%s%s%s\n", esc (title ? "[1;32m" : "[0;32m"), $0, esc "[0m"
       }
     '
   }
   # 打印脚本内置自述，并等待用户明确确认后再继续。
   show_script_intro_and_wait() {
-    clear
-    highlight_echo "============================== 脚本自述 ==============================" | jobs_intro_style title
-    note_echo "当前脚本：${SCRIPT_PATH}" | jobs_intro_style body
-    note_echo "核心用途：这里用一两句话说明脚本解决什么问题。" | jobs_intro_style body
-    warn_echo "影响范围：这里说明可能修改的文件、环境或 Git 状态。" | jobs_intro_style body
-    gray_echo "取消方式：按 Ctrl+C 终止，不会继续执行后续业务。" | jobs_intro_style body
-    highlight_echo "=======================================================================" | jobs_intro_style title
-    echo "" | jobs_intro_style body
+    print -r -- "工程缓存清理" | jobs_intro_style title
+    print -r -- "扫描指定工程的构建缓存，核对清单后才删除所选项。" | jobs_intro_style body
+    print -r -- "删除后无法从废纸篓恢复。日志保存在系统临时目录。" | jobs_intro_style body
     [[ -t 0 ]] || return 1
     local answer=""
-    IFS= read -r "answer?👉 按回车继续，Ctrl+C 取消。 " || return 1
-    [[ -z "$answer" ]]
+    while true; do
+      IFS= read -r "answer?按回车继续，Ctrl+C 取消。 " || return 130
+      [[ -z "$answer" ]] && return 0
+    done
   }
   ```
 
-- <span id="script-run-confirmation">普通脚本运行确认</span>适用于 `JobsGenesis` 下 Jobs 自维护的交互脚本及其运行副本。内置自述展示已知对象、用途、范围和影响后，直接按回车继续。普通安装、更新、修复、自检及项目级 `pod install` 和 `pod update` 均适用。一次回车即可确认已展示的操作，`Ctrl+C` 或输入结束时取消。
-- 需要选择具体目标或模式时，继续提供对应选择器，并在执行前展示实际范围。脚本内已有工具的可选升级按[可选升级确认](#optional-tool-upgrade)处理，专用系统更新入口保留该条所列例外。必需 SDK 的自动获取与持续重试遵循[SDK 环境先决条件](#sdk-acquisition-retry)。
+- <span id="script-run-confirmation">普通脚本运行确认</span>适用于 `~/Documents/GitHub` 下 Jobs 自维护的交互脚本及其运行副本，包括安装、更新、修复、自检及项目级 `pod install` 和 `pod update`。每次交互运行先显示绿色自述，只等待一次空回车继续。输入其它内容（包括空格）再回车时留在原处重等，既不退出也不执行业务，提示不提供“其它输入结束／跳过”分支。保留 `Ctrl+C` 和 EOF 安全停止，调用方须传递取消状态。Shell 读取用 `IFS= read -r` 保留空格。PowerShell 先排除 `$null` 再按 `.Length -eq 0` 判断，避免字符串比较忽略 Esc 等字符。隔离测试覆盖文字、空格、随后空回车只执行一次，以及 EOF 或中断时零业务。
+- 启动等待与后续业务确认分开。只读帮助、明确授权的自动化、纯转发和模块加载不重复等待。需要选择具体目标或模式时，继续提供对应选择器，并在执行前展示实际范围。脚本内已有工具的可选升级按[可选升级确认](#optional-tool-upgrade)处理，专用系统更新入口保留该条所列例外。必需 SDK 的自动获取与持续重试遵循[SDK 环境先决条件](#sdk-acquisition-retry)。
 - 要求手动输入固定确认词时，实际提示须写明大小写规则，并与校验逻辑一致。使用 `YES` 时必须区分大小写，精确匹配全大写且无首尾空白的 `YES`。隔离验证时覆盖普通回车续行、取消与输入结束，以及危险入口的精确大写、小写、混合大小写、附加空格、直接回车和无交互输入。
 - <span id="script-dangerous-confirmation">危险操作门禁</span>必须展示风险和作用范围、取得明确授权，并默认取消。手输全大写 `YES` 只用于防止高危操作误触，例如不可逆删除、舍弃本地改动、重写已共享的历史或难以恢复的系统级变更。直接回车、其它输入、取消、EOF 或无交互输入均取消。用户明确要求免文字输入的危险入口使用明确命名的危险选项，选中后再以空格复核，空选、取消、输入结束或选择器失败均不得执行。
 
@@ -446,7 +444,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
   ```shell
   # 编排脚本自述和核心业务流程。
   main() {
-    show_script_intro_and_wait # 打印内置自述，并按真实运行入口决定是否等待确认。
+    show_script_intro_and_wait || return $? # 打印内置自述，并按真实运行入口决定是否等待确认。
     run_business "$@" # 执行脚本核心业务，并继续透传入口参数。
   }
   ```
@@ -458,7 +456,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
   ```shell
   # 编排脚本说明、环境检查和核心业务。
   main() {
-    show_script_intro_and_wait # 打印脚本内置自述并等待回车，防止误触后直接执行。
+    show_script_intro_and_wait || return $? # 打印脚本内置自述并等待回车，防止误触后直接执行。
     check_environment # 自动补齐或修复已获准流程的必要依赖并复检，确定阻断时停止。
     run_business # 环境确认无误后执行当前脚本的核心业务。
   }
@@ -588,8 +586,10 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
       return 1
     fi
     local answer=""
-    IFS= read -r "answer?👉 按回车继续，Ctrl+C 取消。 " || return 1
-    [[ -z "$answer" ]]
+    while true; do
+      IFS= read -r "answer?按回车继续，Ctrl+C 取消。 " || return 130
+      [[ -z "$answer" ]] && return 0
+    done
   }
   ```
 
