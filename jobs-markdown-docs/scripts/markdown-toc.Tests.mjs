@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { checkMarkdown, cleanMarkdown, inspectMarkdown, persistentNodeExecutable, sameDirectory, smudgeMarkdown } from '../assets/markdown-toc/MarkdownToc.mjs';
+import { withLineCount, checkMarkdown, cleanMarkdown, inspectMarkdown, persistentNodeExecutable, sameDirectory, smudgeMarkdown } from '../assets/markdown-toc/MarkdownToc.mjs';
 
 const scriptPath = fileURLToPath(new URL('../assets/markdown-toc/MarkdownToc.mjs', import.meta.url));
 const start = '<!-- jobs-toc:start -->';
@@ -624,3 +624,37 @@ for (const scope of ['local', 'global']) {
     assert.equal(fs.readFileSync(repo.globalConfig, 'utf8'), globalBefore);
   });
 }
+
+test('前言行数按本地标签计算，正文代码保留，末尾换行和示例不变', () => {
+  const source = '\uFEFF# Example\r\n[toc]\r\n\r\n## 🔥 <font id=前言>前言</font>\r\n\r\n> 当前总行数：999\r\n\r\n  # 标题\r\n```sh\r\necho ok\r\n```\r\n正文';
+  const local = withLineCount(source);
+  assert.match(local, /> 当前总行数：4（有效行/);
+  assert.equal(local.endsWith('正文'), true);
+  assert.equal(smudgeMarkdown(cleanMarkdown(source)), local);
+  assert.equal(cleanMarkdown(cleanMarkdown(local)), cleanMarkdown(local));
+  assert.equal(withLineCount('~~~\n## 前言\n> 当前总行数：0\n~~~', true), '~~~\n## 前言\n> 当前总行数：0\n~~~');
+  assert.match(withLineCount('## 前言\n\n- 正文\n\n> 当前总行数：\n', true), /^## 前言\n\n> 当前总行数：2（.*\n\n- 正文\n$/);
+});
+
+test('只统计行数的文档通过整文件暂存和检出刷新，不生成额外目录', t => {
+  const repo = temporaryRepository(t);
+  const file = '中文 文档.md';
+  fs.mkdirSync(path.join(repo.root, '.jobs-markdown-toc'));
+  fs.writeFileSync(path.join(repo.root, '.jobs-markdown-toc/manifest.json'),
+    JSON.stringify({ version: 1, files: ['README.md'], countOnly: [file] }));
+  fs.appendFileSync(path.join(repo.root, '.gitattributes'), '"/中文 文档.md" filter=jobs-markdown-toc\n');
+  fs.writeFileSync(path.join(repo.root, 'README.md'), '[toc]\n\n## Heading\n');
+  const doc = path.join(repo.root, file);
+  fs.writeFileSync(doc, withLineCount('## 前言\n\n正文\n', true));
+  assert.equal(repo.cli('install').status, 0);
+  fs.appendFileSync(doc, '新增\n');
+  repo.git('add', '--', 'README.md', file);
+  assert.match(fs.readFileSync(doc, 'utf8'), /当前总行数：2（/);
+  assert.match(repo.git('show', ':' + file), /当前总行数：3（/);
+  assert.equal(repo.cli('check').status, 0);
+  repo.git('checkout-index', '--prefix=检出/', '--', file);
+  assert.equal(fs.readFileSync(path.join(repo.root, '检出', file), 'utf8'), withLineCount('## 前言\n\n正文\n新增\n', true));
+  assert.notEqual(repo.cli('verify').status, 0);
+  fs.copyFileSync(path.join(repo.root, '检出', file), doc);
+  assert.equal(repo.cli('verify').status, 0);
+});

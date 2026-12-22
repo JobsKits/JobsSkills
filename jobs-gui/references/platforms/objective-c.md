@@ -166,8 +166,8 @@
 
 ## 七、<span id="icon-resources">图标资源</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- 用户明确指定图标、图标名称或现有视觉样式时，严格按指定资源落地；用户没有特别指定时，必须先到[**阿里巴巴矢量图标库 iconfont**](https://www.iconfont.cn/)按按钮实际触发行为查找语义匹配的图标。[**iconfont**](https://www.iconfont.cn/) 无合适素材时，按 [GUI 素材来源规则](../../SKILL.md)继续选择可追溯素材。仅在用户指定或项目已有明确使用约定时复用 [**SF Symbols**](https://developer.apple.com/sf-symbols/)。图片保留来源与许可。
-- OC 新、老项目的 Demo 入口页面中，每个 cell 前的图标必须与当前入口内容及功能语义贴合，并保证同一页面内不重复；来自 [**iconfont**](https://www.iconfont.cn/) 的图标必须下载到本地并放入当前工程实际使用的 `*.xcassets`，禁止通过 URL 或其它方式远程引用。
+- 用户明确指定图标、图标名称或现有视觉样式时，严格按指定资源落地。未指定时，按[素材来源与本地打包](../frontend/fallback-and-assets.md#visual-asset-sources)区分格式查找与按钮实际动作匹配的图标。仅在用户指定或项目已有明确使用约定时复用 [**SF Symbols**](https://developer.apple.com/sf-symbols/)。图片保留来源与许可。
+- OC 新、老项目的 Demo 入口页面中，每个 cell 前的图标必须与当前入口内容及功能语义贴合，并保证同一页面内不重复。从 [**theSVG**](https://thesvg.org/) 或 [**iconfont**](https://www.iconfont.cn/) 获取的图标必须下载到本地并放入当前工程实际使用的 `*.xcassets`，禁止通过 URL 或其它方式远程引用。
 - 新图标落地时，按当前项目资源体系放入 `Assets.xcassets`、自建 Pod 的 `Resource` / resource bundle 或既有图标目录，并同步 Xcode 文件引用、podspec 资源声明和 README 资源说明。
 - 如果采用字体图标方式集成，要记录并统一维护图标名称、unicode / class 信息；业务代码里不要散落硬编码 codepoint，优先通过统一常量、枚举、模型或封装入口引用。
 

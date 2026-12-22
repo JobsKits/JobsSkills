@@ -9,6 +9,7 @@
 
 - [🔥 前言](#%E5%89%8D%E8%A8%80)
 - [一、文件与职责](#files)
+  - [1.1、保存后刷新有效行数](#jobs-toc-heading-3)
 - [二、先计划再部署](#deploy)
 - [三、首次克隆前的机器注册](#registration)
 - [四、验证与发布边界](#validation)
@@ -31,6 +32,17 @@
 | [markdown-toc.Tests.mjs](./markdown-toc.Tests.mjs) | 转换、安装、属性与索引保护回归 |
 | [deploy-markdown-toc.Tests.mjs](./deploy-markdown-toc.Tests.mjs) | 隔离仓库的部署、升级和失败保护回归 |
 | [register-markdown-toc.Tests.mjs](./register-markdown-toc.Tests.mjs) | 隔离配置下实跑注册、首次克隆、来源隔离与撤回，不改真实全局配置 |
+
+### <span id="jobs-toc-heading-3" data-jobs-toc="v2">1.1、保存后刷新有效行数 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+
+在本目录执行以下命令启动前台[保存监听器](./watch-markdown-lines.mjs)，按 `Ctrl+C` 结束。依赖 [**Node.js**](https://nodejs.org/) 20 或更新版本与 [**Git**](https://git-scm.com/)。默认读取本机 `~/.local/share/jobs-markdown-toc/line-counts.json`，换机或移动仓库后重新审核清单。可用 `--inventory 文件路径` 指定另一份清单，沿用下文的 `root` 与 `candidates` 结构。
+
+```shell
+node ./watch-markdown-lines.mjs
+```
+
+监听期间，保存已登记的文档约半秒后，脚本按磁盘内容重算前言首段已有的有效行数。只替换数字，不创建统计行。文件有并发修改、符号链接、索引冲突或仓库正忙时跳过，结果与异常打印到终端。它不暂存文件、不安装后台服务。编辑器提示外部改动时先核对未保存内容。终端关闭后，已配置的整文件暂存和检出过滤仍然有效。可用 `node --test ./watch-markdown-lines.Tests.mjs` 做隔离验证。
+
 
 ## 二、<span id="deploy">先计划再部署</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

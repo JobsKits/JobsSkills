@@ -123,10 +123,16 @@ function main(args) {
         if (smudgeMarkdown(generated) !== smudgeMarkdown(source) || cleanMarkdown(generated) !== generated) throw new Error(`文档往返失败：${candidate.relative}`);
       }
       let previousFiles = [];
+      let countOnly = [];
       if (fs.existsSync(path.join(directory, 'manifest.json'))) {
         const previous = JSON.parse(decode(fs.readFileSync(path.join(directory, 'manifest.json'))));
         if (previous.version !== 1 || !Array.isArray(previous.files)) throw new Error('已有清单不是本工具格式。');
         previousFiles = previous.files;
+        countOnly = previous.countOnly ?? [];
+        if (!Array.isArray(countOnly) || countOnly.some(file => typeof file !== 'string' ||
+          path.posix.isAbsolute(file) || file.includes('\\') || file.split('/').some(part => !part || part === '.' || part === '..') || !/\.md$/i.test(file))) {
+          throw new Error('已有行数清单路径无效。');
+        }
         for (const file of previousFiles) {
           if (typeof file !== 'string' || path.posix.isAbsolute(file) || file.split('/').some(part => !part || part === '.' || part === '..') || !/\.md$/i.test(file)) throw new Error('已有清单路径无效。');
           if (file !== `${DIRECTORY}/README.md` && !inspectMarkdown(decode(fs.readFileSync(path.join(root, file)))).tocCount) throw new Error(`旧清单文档需要单独核对，未移除：${file}`);
@@ -136,7 +142,8 @@ function main(args) {
       const attributesFile = path.join(root, '.gitattributes');
       if (fs.existsSync(attributesFile) && fs.lstatSync(attributesFile).isSymbolicLink()) throw new Error('.gitattributes 是符号链接。');
       const originalAttributes = fs.existsSync(attributesFile) ? decode(fs.readFileSync(attributesFile)) : '';
-      const nextAttributes = attributesFor(originalAttributes, files);
+      countOnly = countOnly.filter(file => !files.includes(file));
+      const nextAttributes = attributesFor(originalAttributes, [...files, ...countOnly]);
       const deliverables = [`.gitattributes`, ...['MarkdownToc.mjs', 'manifest.json', 'README.md'].map(file => `${DIRECTORY}/${file}`)];
       const ignored = spawnSync('git', ['check-ignore', '-z', '--stdin'], { cwd: root, input: deliverables.join('\0') + '\0', encoding: 'utf8' });
       if (ignored.status === 0) throw new Error('仓库忽略规则会排除工具目录，未擅自改写忽略规则。');
@@ -160,8 +167,8 @@ function main(args) {
       fs.mkdirSync(directory, { recursive: true });
       const write = (file, content) => { const bytes = Buffer.from(content); fs.writeFileSync(file, bytes); written.set(file, bytes); };
       write(path.join(directory, 'MarkdownToc.mjs'), template);
-      write(path.join(directory, 'manifest.json'), JSON.stringify({ version: 1, files }, null, 2) + '\n');
-      write(path.join(directory, 'README.md'), readme);
+      write(path.join(directory, 'manifest.json'), JSON.stringify({ version: 1, files, ...(countOnly.length ? { countOnly } : {}) }, null, 2) + '\n');
+      if (!fs.existsSync(path.join(directory, 'README.md'))) write(path.join(directory, 'README.md'), readme);
       write(attributesFile, nextAttributes);
       git(root, ['check-attr', 'filter', '--', ...files]);
       execFileSync(process.execPath, [path.join(directory, 'MarkdownToc.mjs'), 'install'], { cwd: root, stdio: 'pipe' });

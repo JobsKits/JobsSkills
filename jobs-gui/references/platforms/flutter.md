@@ -29,7 +29,7 @@
 
 ## 一、<span id="icon-assets">图标、资源声明与测试字体</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- Flutter 项目中需要用到 UI 图标时，先去 [**iconfont**](https://www.iconfont.cn/) 找合适图标；优先复用项目已有图标库、命名和视觉风格。iconfont 无合适素材时，按全局公约主动搜索官方站点、[**Wikipedia**](https://www.wikipedia.org/) / [**Wikimedia**](https://www.wikimedia.org/) 等可追溯来源，无须再次确认；用户指定素材优先。下载到本地并保留来源与许可，默认通过打包资源加载，不使用运行时外链。
+- 用户指定图标优先，沿用项目已有图标库、命名和视觉风格。需要补充图标时，按[素材来源与本地打包](../frontend/fallback-and-assets.md#visual-asset-sources)区分格式查找，保留来源与许可，默认从应用包加载。
 - 新图标落地时，按当前项目资源体系放入 `assets/`、字体图标目录或既有资源目录，并同步 `pubspec.yaml`、资源常量、README 资源说明和必要的平台端配置。
 - 如果采用字体图标方式集成，要记录并统一维护图标名称、unicode / class 信息；业务代码里不要散落硬编码 codepoint，优先通过统一常量、枚举、模型或封装入口引用。
 - 测试所用 SDK 字体等资源同样不得硬依赖 `.fvm/flutter_sdk`。通过官方 Flutter 入口运行时可从其导出的 `FLUTTER_ROOT` 动态定位，并明确检查环境值与文件存在；不能假定 `Isolate.resolvePackageUri` 在 `flutter_tester` 中可用，须以实际宿主运行验证。

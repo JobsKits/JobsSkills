@@ -41,6 +41,7 @@
 | --- | --- | --- |
 | 查询 Material Design 3 设计规范 | [**Material Design 3**](https://m3.material.io/) | 查询组件、颜色、排版、形状和动效等设计指导 |
 | 维护采用 Material Design 2 的项目 | [**Material Design 2**](https://m2.material.io/) | 对照项目原有设计规范，保持界面一致 |
+| 查找或补充 [**SVG**](https://www.w3.org/Graphics/SVG/) 素材 | [**theSVG**](https://thesvg.org/) | 各端开发都先查这里，尤其适合品牌图标和 Logo。找不到时按[素材来源顺序](./fallback-and-assets.md#visual-asset-sources)继续查找 |
 | 搜索不同风格的图标并进行比较 | [**Iconify**](https://icon-sets.iconify.design/) | 聚合多个图标集，适合作为搜索入口 |
 | 查找中文社区图标素材 | [**iconfont**](https://www.iconfont.cn/) | 查找作者发布的图标、图标集和相关矢量素材 |
 | 为通用 App 或网站选一套简洁线性图标 | [**Lucide**](https://lucide.dev/icons/) | 统一的设计规则，支持调整颜色、尺寸和线宽 |
@@ -72,6 +73,7 @@ Material Design 3 与 Material Design 2 提供整套 UI 设计规范。具体图
 
 | 资源 | 特点与适用场景 | 免费范围与授权要点 |
 | --- | --- | --- |
+| [theSVG](https://thesvg.org/) | 按品牌名、产品名搜索 SVG 图标和 Logo | 核对具体素材的许可及品牌方的标识使用规范 |
 | [iconfont](https://www.iconfont.cn/) | 搜索作者发布的图标集、挑选业务图标和管理矢量素材 | 逐项核对素材能否商用及平台规则 |
 | [Iconify](https://icon-sets.iconify.design/) | 聚合多个图标库，可搜索同一含义的图标并比较风格 | 核对所选图标集的许可证 |
 | [Lucide](https://lucide.dev/icons/) | 统一的线性图标，支持调整颜色、尺寸和线宽，适合工具类 App、网站和管理后台 | 主要采用 ISC。官方许可列出的 [**Feather**](https://feathericons.com/) 衍生图标适用 MIT 条款 |
@@ -159,7 +161,7 @@ Material Design 3 与 Material Design 2 提供整套 UI 设计规范。具体图
 
 - 优先延续项目已有的图标库与设计语言。用户明确指定资源时，按用户要求选择并核对适用条件。
 - 一个界面的常规功能图标以一套图标库为主，保持线宽、圆角、视觉尺寸和填充方式一致。
-- 已选图标库缺少业务图标时，再从其他资源中补充，并调整到一致的视觉风格。
+- 已选图标库缺少业务图标时，按[素材来源顺序](./fallback-and-assets.md#visual-asset-sources)补充，保持视觉风格一致。
 - 记录图标名称、所属图标集、来源链接及许可。从聚合平台获取时保留原始作者或项目来源。
 - 根据目标平台支持的资源格式和既有接入方式选择文件。有多尺寸需求时优先考虑可缩放的矢量资源。
 - 按对应许可分别核对普通功能图标、品牌图标和 App 图标的使用条件。

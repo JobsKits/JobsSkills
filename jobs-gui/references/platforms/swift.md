@@ -247,8 +247,8 @@
 
 ### 6.1、<span id="icon-resources">图标资源规则</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- 用户明确指定图标、图标名称或现有视觉样式时，严格按指定资源落地；用户没有特别指定时，必须先到[**阿里巴巴矢量图标库 iconfont**](https://www.iconfont.cn/)按按钮实际触发行为查找语义匹配的图标。[**iconfont**](https://www.iconfont.cn/) 无合适素材时，按 [GUI 素材来源规则](../../SKILL.md)继续选择可追溯素材。仅在用户指定或项目已有明确使用约定时复用 [**SF Symbols**](https://developer.apple.com/sf-symbols/)。图片保留来源与许可。
-- Swift Demo 入口页面中，每个 cell 前的图标必须与当前入口内容及功能语义贴合，并保证同一页面内不重复；来自 [**iconfont**](https://www.iconfont.cn/) 的图标必须下载到本地并放入当前工程实际使用的 `*.xcassets`，禁止通过 URL 或其它方式远程引用。
+- 用户明确指定图标、图标名称或现有视觉样式时，严格按指定资源落地。未指定时，按[素材来源与本地打包](../frontend/fallback-and-assets.md#visual-asset-sources)区分格式查找与按钮实际动作匹配的图标。仅在用户指定或项目已有明确使用约定时复用 [**SF Symbols**](https://developer.apple.com/sf-symbols/)。图片保留来源与许可。
+- Swift Demo 入口页面中，每个 cell 前的图标必须与当前入口内容及功能语义贴合，并保证同一页面内不重复。从 [**theSVG**](https://thesvg.org/) 或 [**iconfont**](https://www.iconfont.cn/) 获取的图标必须下载到本地并放入当前工程实际使用的 `*.xcassets`，禁止通过 URL 或其它方式远程引用。
 - 新图标落地时，按当前项目资源体系放入 `Assets.xcassets`、自建 Pod 的 `Resource` / resource bundle 或既有图标目录，并同步 Xcode 文件引用、podspec 资源声明和 README / SwiftDoc 资源说明。
 - 如果采用字体图标方式集成，要记录并统一维护图标名称、unicode / class 信息；业务代码里不要散落硬编码 codepoint，优先通过统一常量、枚举、模型或封装入口引用。
 
@@ -266,7 +266,7 @@
 - 业务请求使用 [Swift 业务网络规范](../../../jobs-swift/SKILL.md#swift-networking)中的 JobsNetworking。
 - 数据页面每次进入或刷新都请求真实 API；首屏可先画出本地样例让 UI 立即出现，成功时用服务端响应替换，失败 / 超时 / 解码失败时继续显示本地样例。写操作也先请求服务端，失败后在本地演示模型应用同一业务状态迁移，并清楚标注离线演示。用短且可配置的超时确保未部署服务时页面很快出现。
 - 所有订单、搜索结果等动态列表都提供可见的无数据占位按钮和重新加载动作。复用 `JobsEmptyAuto.Config.defaultProvider()` 创建 UIButton 空态；`UITableView` / `UICollectionView` 使用 `.byEmptyButtonProvider { ... }` 和 `.byReloadEmptyViewAuto()` 自动评估，非表格布局按实际业务状态使用 Jobs UIButton provider 构造空态按钮。
-- 用户明确要求运行时网络图片时，素材仍先从 iconfont 选取；界面先呈现随包本地 Logo，再异步加载远端图片，失败时保留本地 Logo。UIImageView 优先使用 `jobs_setImage(_:fallback:)`；UIButton 使用本地 `byImage` 设置初始兜底，再通过 Jobs `JobsImageLoader` 更新成功下载的图片。
+- 用户明确要求运行时网络图片时，仍按[素材来源顺序](../frontend/fallback-and-assets.md#visual-asset-sources)选图。界面先呈现随包本地 Logo，再异步加载远端图片，失败时保留本地 Logo。UIImageView 优先使用 `jobs_setImage(_:fallback:)`；UIButton 使用本地 `byImage` 设置初始兜底，再通过 Jobs `JobsImageLoader` 更新成功下载的图片。
 - README 要说明默认 API 地址、超时、服务端优先 / 本地假数据回退、空态入口、图片来源与本地兜底，以及无服务器时如何直接预览界面。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

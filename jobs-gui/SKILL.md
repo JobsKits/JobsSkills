@@ -84,6 +84,7 @@ description: 处理任何图形界面或前端任务时使用。覆盖桌面、�
 | --- | --- |
 | 模糊需求、竞品或只抽取部分功能，梳理页面、交互状态和业务闭环 | [前端体验工作流](./references/frontend/experience.md)，按其入口读取细分参考 |
 | 数据请求与离线演示、动态列表空态、网络图片或其他视觉素材 | [前端数据回退、空态和视觉素材](./references/frontend/fallback-and-assets.md) |
+| 各端开发需要查找或补充 [**SVG**](https://www.w3.org/Graphics/SVG/) 素材（含图标和 Logo） | 默认先查 [**theSVG**](https://thesvg.org/)，按[素材来源与本地打包](./references/frontend/fallback-and-assets.md#visual-asset-sources)选用 |
 | 查询设计系统，选择图标库、字体及回退字体，核对资源授权与接入 | [图标与免费字体资源指南](./references/frontend/icons-and-fonts.md) |
 | 桌面、手机／平板、Web／H5、小程序的技术路线、需求与成品 | [前端产品与交付](./references/project-delivery/前端产品与交付.md) · [前端需求与评审模板](./references/project-delivery/前端需求与评审模板.md) |
 | Web／H5 页面或小程序体验与交互 | [Web 模式与适配](./references/frontend/references/web-patterns.md) · [前端体验工作流](./references/frontend/experience.md) |

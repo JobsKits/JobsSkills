@@ -1,6 +1,6 @@
 ---
 name: jobs-git-repository
-description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodules 多平台子模块、父子仓 README、Markdown 目录过滤器、嵌套仓库、SourceTree 暂存与 Commit 路径修复、逐层提交推送、GitHub / Gitee 分支映射、OC main / byPods 与独立快照例外、脚本安装/升级入口或仓库级配置同步规则时使用。
+description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitignore 规则与注释、.gitmodules 多平台子模块、父子仓 README、Markdown 目录过滤器、嵌套仓库、SourceTree 暂存与 Commit 路径修复、逐层提交推送、GitHub / Gitee 分支映射、OC main / byPods 与独立快照例外、脚本安装/升级入口或仓库级配置同步规则时使用。
 ---
 
 # Jobs [**Git**](https://git-scm.com/) 仓库规则
@@ -24,6 +24,7 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodul
   - [1.7、每个 Git 仓库的 README 与脚本概述](#repository-readme-contract)
   - [1.8、Markdown 目录过滤器的仓库接入与验证](#markdown-toc-git)
   - [1.9、文件与同名目录迁移的暂存保护](#git-file-directory-staging)
+  - [1.10、.gitignore 的说明与验证](#gitignore-comments)
 
 </details>
 <!-- jobs-toc:end -->
@@ -147,5 +148,11 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitmodul
 - 确需补暂存旧文件删除时，只处理已确认缺失或变为真实目录、索引仍为普通 stage 0 且对象／模式与 `HEAD` 一致的精确旧条目；写前备份并持有真实索引锁，在临时索引完成删除及全量差异核验，确认原索引无并发变化后才写回。保留新目录及所有后代、无关条目与部分暂存；冲突、意图添加、用户 flags、符号链接／祖先链接、gitlink 和归属不明路径不自动接管。默认不执行工作区删除、全仓 `git add -A`、强制暂存、重置或提交。
 - 枚举索引使用 NUL 分隔并按完整路径比较；Shell 引号只防 Shell 展开，`--literal-pathspecs` 只关闭 Git 通配语法，目录 pathspec 仍可匹配后代，不能代替精确条目核验。需要整目录重新暂存时，先取得明确范围授权并检查已有部分暂存，再使用限定于该范围的命令，不能借修复错误把忽略项或无关修改带入索引。
 - 路径修复回归使用隔离仓库覆盖旧条目仍在、先添加新子项后出现旧删除错误、旧条目已移除的幂等无写入、无关部分暂存及中文／空格／通配字符路径；核对新目录内容、完整索引对象／模式／阶段／flags 及锁冲突保护。CLI 修复通过与 Sourcetree 刷新后的真实操作分开验收，测试不改业务仓索引、提交或远端。
+
+### 1.10、<span id="gitignore-comments">`.gitignore` 的说明与验证</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+- 新建或维护 Jobs 自管的每份 `.gitignore`（含子目录）时，在文件开头用独立的 `#` 注释写明用途和适用范围。按用途在各组规则前说明关键匹配项及忽略原因，特殊例外和 `!` 重新纳入的路径需就近说明理由。注释从行首开始，禁止在匹配模式末尾追加说明。
+- 逐文件复用已有说明，按需补缺，禁止批量套模板覆盖。跳过第三方、自动生成及归属不明的文件。仅补注释时逐字保留所有非注释行及其顺序，包括空行、尾随空格、反斜线转义（如 `\#`、`\!`）和否定规则，保留原编码、换行格式及末行换行状态。
+- 若只改注释，核对修改前后的非注释行逐字节一致。选取应忽略和应保留的路径，逐条运行 `git check-ignore --no-index -v -- <路径>` 复核匹配规则与结果。新增注释会使行号偏移，输出中出现 `!` 否定模式表示该路径被重新纳入，不能只看有无输出。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>
