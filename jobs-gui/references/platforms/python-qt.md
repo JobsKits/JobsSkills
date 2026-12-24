@@ -26,9 +26,9 @@
 
 ## 一、<span id="cross-platform-themes">跨端图形软件主题</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- Python 跨端 GUI 按 [通用主题规则](../../SKILL.md#theme-and-language)提供白天、黑夜、跟随系统。初始默认跟随系统，保存明确选择并重启恢复。系统外观变化即时刷新跟随系统的窗口，手动选择保留。
+- Python 桌面 GUI 按[平台主题规则](../../SKILL.md#theme-by-platform)提供四项主题。初始默认跟随系统，保存明确选择并重启恢复。系统外观变化即时刷新跟随系统和液态玻璃的窗口，白天和黑夜保持固定。
 - Qt 项目复用应用现有主题管理器。全局调色板和控件样式用同一组语义颜色，自绘窗口内容、画布、图标、列表弹层、日志高亮订阅同一变化。横纵表头、交叉角按钮、滚动条、禁用态与颜色图例一并检查。
-- 通过可运行窗口检查三种模式、重启恢复、系统外观变化和特殊控件。核对目标平台的实际颜色和交互，记录未实测平台。
+- 通过可运行窗口检查[桌面主题与材质回退](../../SKILL.md#desktop)、重启恢复、系统外观变化和特殊控件。核对目标平台的实际颜色和交互，记录未实测平台。
 
 ## 二、<span id="qt-desktop-controls">Qt 桌面控件与验收</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
