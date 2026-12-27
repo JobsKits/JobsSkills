@@ -1,4 +1,4 @@
 interface:
   display_name: "软件项目从零到一"
   short_description: "从首次需求设计关键链路探针，生成可补填文档，前端默认原生并进行二次回归"
-  default_prompt: "使用 $jobs-software-project，根据我的原始需求生成项目文档，首次梳理流程就列出关键链路探针和告警验收计划。区分项目代码、覆盖全部适用平台的接入示例、按需的项目依赖与官网。有官网时必须交付 官网/index.html。核对 Apple 下 iOS、MacOS、CocoaPods 三个入口和实际可用的 podspec，检查 TODO/TODO.md、本机隐藏目录与 JobsProds 报告忽略规则，记录内嵌模块双向同步范围。面向 GitHub 交付时规划 CI、Release 草稿和本地发布包忽略规则。前端按 $jobs-gui 评审，缺失信息留白，不确定内容标红。"
+  default_prompt: "使用 $jobs-software-project，根据我的原始需求生成项目文档，首次梳理流程就列出关键链路探针和告警验收计划。区分项目代码、覆盖全部适用平台的接入示例、按需的项目依赖与官网。有官网时必须交付 官网/index.html。核对 Apple 下 iOS、MacOS、CocoaPods 三个入口和实际可用的 podspec，检查 TODO/TODO.md、本机隐藏目录与 JobsProds 报告忽略规则，记录内嵌模块双向同步范围。面向 GitHub 交付时规划 CI、Release 草稿和本地发布包忽略规则。多环境部署沿用同一份运行代码，修改任一端时同轮同步其余适用平台并逐端验收。前端按 $jobs-gui 评审，缺失信息留白，不确定内容标红。"
