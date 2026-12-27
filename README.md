@@ -23,6 +23,8 @@
 
 ## 🔥 <span id="前言">前言</span>
 
+[**JobsSkills 官网**](https://jobskits.github.io/JobsSkills/) · [本地打开官网](./.官网/index.html)
+
 > 本仓库维护 [**JobsSkills**](https://github.com/JobsKits/JobsSkills) 用户级 `Skills`；现行基准工作树 `~/.agents/skills` 供 [**Codex**](https://openai.com/codex) 直接加载，`💻JobsCodexConfigs/skills` 是配置父仓的子模块挂载。Jobs 自有 `Skill`、外部安装的 `Skill` 和外援软链接可以同时出现，但必须分清所有权、上游来源和 [**Git**](https://git-scm.com/) 跟踪边界。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、目录职责 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
