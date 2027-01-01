@@ -12,6 +12,7 @@
 - [二、Git 管理边界](#jobs-toc-heading-3)
 - [三、外援软链接溯源](#jobs-toc-heading-4)
 - [四、溯源与恢复检查](#jobs-toc-heading-5)
+  - [JobsGraphify.py](#jobs-toc-heading-6)
 - [五、主文件与路径专项附件](#path-specific-attachments)
 - [六、软件项目从零到一](#software-project-workflow)
 - [七、前端视觉设计与评审 Skills](#frontend-design-skills)
@@ -83,6 +84,14 @@ Git 对软链接只保存“目标路径字符串”，不保存链接目标的�
 
 3、链接失效时，先恢复上游仓库，再按本文档映射表重建链接；软链接不进入本仓库 Git 索引，也不把外援源码复制进 Jobs 自有 `Skill` 内容。
 
+### <span id="jobs-toc-heading-6" data-jobs-toc="v2">[JobsGraphify.py](./jobs-git-repository/JobsGraphify.py/README.md)</span><!-- jobs-toc:heading-end -->
+
+> **目的：** 让 [**Graphify**](https://github.com/safishamsi/graphify) 在 Jobs 项目中统一使用 `.graphify-out/`。
+
+- 使用已安装的 `graphifyy==0.8.20`，通过 `--jobs-install` 切换已核实的用户级 uv 命令链接。Windows 直接用 `py` 调用，自动补设目录隐藏属性。
+- 生成、更新及查询都使用隐藏目录。用 `--jobs-restore` 还原原命令，保留图谱和工具包。
+- macOS 运行 `graphify --jobs-repos install` 后，[新仓监听](./jobs-git-repository/JobsGraphify.py/README.md#repo-monitor)会自动为 GitHub 工作目录中新建的仓库建立隐藏目录并补齐 `.gitignore`，顶层 `3rd/` 与 `IM/` 除外。
+
 ## 五、<span id="path-specific-attachments">主文件与路径专项附件</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - Jobs 自有 Skill 的通用规则保留在 `SKILL.md`；绑定具体仓库或固定文件路径的内容提取为同一文件夹内、与 `SKILL.md` 同级的独立附件，主文件保留命中范围下的必读链接。维护边界见 [配置审计规范](./jobs-codex-config-audit/SKILL.md)。
@@ -101,8 +110,9 @@ Git 对软链接只保存“目标路径字符串”，不保存链接目标的�
 
 - 独立入口：[jobs-software-project](./jobs-software-project/SKILL.md)，可通过 `$jobs-software-project` 调用，接收原始需求、采用默认原生或用户指定的前端路线、生成留白／红字文档，并在用户补填后进行二次回归。
 - [关键链路探针](./jobs-software-project/软件项目开发与交付规范.md#runtime-probes)从首次需求摸排开始设计，随功能首版接入，一级验收检查告警、定位与恢复。
+- [内部日志平台](./jobs-software-project/软件项目开发与交付规范.md#support-logs)按[公司视图清单](./jobs-software-project/项目需求与开发评审模板.md#support-log-views)规划技术客服只读日志查询。首版验证界面随语言切换、脱敏查询与撤权。
 - [开发与交付规范](./jobs-software-project/软件项目开发与交付规范.md)和[可补填模板](./jobs-software-project/项目需求与开发评审模板.md)由该 Skill 集中维护；文档、Flutter、Python、Shell、OC、Swift 与 Podspec 技能按命中范围引用，不重复保存规范全文。
-- 项目部署按[依赖最新版检查与健康体检](./jobs-software-project/软件项目开发与交付规范.md#deployment-dependency-health)执行；UI 工作按[现用外源技能与换机恢复](./jobs-gui/references/project-delivery/外源UI技能与恢复.md)实际采用适用指导，版本依据仍归公约及安装锁。
+- 所有工程的部署脚本按[单系统独立交付](./jobs-software-project/软件项目开发与交付规范.md#deployment-shared-components)组织，公用模块内嵌到各自脚本，逐端做[隔离验收](./jobs-software-project/软件项目开发与交付规范.md#deployment-isolation)。按[依赖最新版检查与健康体检](./jobs-software-project/软件项目开发与交付规范.md#deployment-dependency-health)执行；UI 工作按[现用外源技能与换机恢复](./jobs-gui/references/project-delivery/外源UI技能与恢复.md)实际采用适用指导，版本依据仍归公约及安装锁。
 
 ## 七、<span id="frontend-design-skills">前端视觉设计与评审 Skills</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

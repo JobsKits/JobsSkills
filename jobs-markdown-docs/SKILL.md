@@ -1,6 +1,6 @@
 ---
 name: jobs-markdown-docs
-description: 当任务涉及已有文档的增量编辑与内容保护（不限文件格式），或 Markdown、README、软件项目需求与交付文档、项目统计、技术文档、[toc] 动态与折叠目录、表格、流程图、外链、专有名词链接、文档封面和文档结构时使用。
+description: 当任务涉及已有文档的增量编辑与内容保护（不限文件格式），或 Markdown、README、文章目录命名、软件项目需求与交付文档、项目统计、技术文档、[toc] 动态与折叠目录、表格、流程图、外链、专有名词链接、文档封面和文档结构时使用。
 ---
 
 # Jobs [**Markdown**](https://markdown.cn) 文档规范
@@ -157,6 +157,9 @@ JobsProds 的产品根 README 及父产品总览遵循 [jobs-product-readme](../
 
 - [**Markdown**](https://markdown.cn) 中的路径、命令、文件名、变量名都用反引号包起来，例如 `LOG_FILE`、`$TMPDIR/脚本名.log`、`README.md`。
 - <span id="document-platform-directory-case">平台写法与目录命名</span>：Jobs 自维护文档的标题、正文、表格、目录树及操作说明统一使用 [**MacOS**](https://www.apple.com/macos/)；自维护平台目录名同样写为 `MacOS/`。自定义英文目录以大写字母开头，例如 `Scripts/`、`Assets/`、`Flutter/`、`Dist/`；中文职责目录沿用中文。
+- <span id="markdown-directory-suffix">**单篇文章目录的 `.md` 后缀**</span>。新建、整理文章或增设官网时，逐层核对目录用途。只有直接管理一篇 Markdown 正文及其专属附件的目录才可保留 `.md` 后缀，例如 `文章名.md/文章名.md`。配图、样本等附件通常放在正文旁的小写 `assets/` 目录，文内用 `./assets/文件名` 引用。
+  - 分类或汇总目录、没有正文或有多篇正文的目录，以及同时提供官网、独立 HTML 入口或工具的目录，都去掉目录名末尾的 `.md`。隐藏的官网也算独立入口。保留正文文件名和扩展名，例如增设官网后正文路径为 `文章名/文章名.md`。即使子目录各自只管一篇文章，分类父目录也不带 `.md`。
+  - 迁移前列出新旧路径，排查同名冲突，保护已有改动。同步正文和资源链接、README、官网与博客生成脚本、发布清单及[目录过滤器](#markdown-toc-filter)的精确路径。用原入口重新生成，验证页面和附件可达、Git 属性匹配及目录过滤往返一致。
 - 文档里的目录树、路径、链接和命令须与真实文件系统大小写一致；目录改名后同步相关引用并核对目标，不能只改显示名称。`iOS` 等用户指定专名、语言包路径、工具链强制布局、外部 API／参数／官方下载 URL，以及第三方、生成内容和原始引文保留真实写法；例外须有实际依据。工程目录整理按[从零到一工程命名规则](../jobs-software-project/软件项目开发与交付规范.md#directory-naming-case)执行。
 
 
@@ -241,7 +244,7 @@ JobsProds 的产品根 README 及父产品总览遵循 [jobs-product-readme](../
   | [**Xcode**](https://developer.apple.com/xcode)                     | `Xcode`                                           | `https://developer.apple.com/xcode`            |
   | [**pip**](https://pip.pypa.io)                                     | `pip`                                             | `https://pip.pypa.io`                          |
   | [**JobsKits**](https://github.com/JobsKits)                        | `JobsKits`                                        | `https://github.com/JobsKits`                  |
-  | [**JobsDocs Shell 脚本代码片段**](https://github.com/JobsKits/JobsDocs/blob/main/🔥Shell脚本代码片段.md/Shell脚本代码片段.md) | `Shell脚本代码片段` / `JobsDocs 脚本片段`        | `https://github.com/JobsKits/JobsDocs/blob/main/🔥Shell脚本代码片段.md/Shell脚本代码片段.md` |
+  | [**JobsDocs Shell 脚本代码片段**](https://github.com/JobsKits/JobsDocs/blob/main/🔥Shell脚本代码片段/Shell脚本代码片段.md) | `Shell脚本代码片段` / `JobsDocs 脚本片段`        | `https://github.com/JobsKits/JobsDocs/blob/main/🔥Shell脚本代码片段/Shell脚本代码片段.md` |
 
 ### 1.4、<span id="readme-examples-first">README 功能覆盖、操作颗粒度与示例</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -288,6 +291,7 @@ JobsProds 的产品根 README 及父产品总览遵循 [jobs-product-readme](../
 - `clean` 只能转换标准输入的内容，不回读工作区同名文件；按该版正文的标题层级生成目录，排除代码示例、注释与目录自身，标题中的返回前言 / 文末导航不进入目录名称。已有唯一语义 `id` 仅在目标渲染器保留时复用，不能依赖可能被剥离的旧 HTML 元素。发布形态需要稳定锚点时，可用自有标记包裹标题文字的非空 `span`，由 `smudge` 完整还原；验证平台差异、中文、重复标题和特殊字符，不插入空锚点、不改写工作区标题。
 - 每个目录位置使用本工具专属、成对且可识别的生成块标记，例如 `<!-- jobs-toc:start -->` / `<!-- jobs-toc:end -->`；`smudge` 只撤销本工具的目录块与可逆标题包装，不移除用户自写的 `<details>`、锚点或其它目录。合法多个标签不能合并或删减；嵌套、孤立、错序的生成标记、异常结构或不能可靠解析时停止并报告，不能猜测性删除内容。转换必须幂等，且 `smudge(clean(原文))` 逐字节还原原文，包括标签大小写、BOM、换行形式和文件末尾换行；自有转换范围外的正文、示例、图片、链接与已有改动保持不变。
 - 折叠展示分别以 [**GitHub 官方说明**](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections)与 [**GitLab 官方说明**](https://docs.gitlab.com/user/markdown/#collapsible-section)为依据；[**Gitee**](https://gitee.com)或自建服务按目标渲染器实际预览验证，不把本地预览或某一平台通过写成所有平台已验收。
+- 生成或迁移 `.gitattributes` 时按[可读的路径规则](../jobs-git-repository/SKILL.md#readable-attributes)保留中文原文。目录过滤器的清单和实际 Git 匹配逐项核对。
 - 仓内保持 local 安装能力；对用户已授权推广且要求当前机器新克隆立即还原的范围，按 [Git 目录过滤器规则](../jobs-git-repository/SKILL.md#markdown-toc-git)逐仓核实并完成机器条件注册，只覆盖获准的精确远端，无需按仓反复索取同一授权。未注册机器须审查仓内工具并安装一次，不能承诺配置随克隆传播。验收“新克隆即还原”必须直接普通 `git clone`，在未运行仓内 `install`、未设置 local 过滤器时检查磁盘已为 `[toc]`、原始 index / `HEAD` 为生成态、整文件暂存能生成目录且状态干净；先安装后再拉取成功只能证明安装后的流程。[**Node.js**](https://nodejs.org) 路径变化或换机后重新检测依赖并复检配置。
 - 在子模块下载 / 同步入口中，按各仓有效配置执行条件还原：有目录过滤器才调用本仓安全 `restore` 并严格检查，无配置则跳过且不自动安装。原文、暂存及错误边界与临时对象库首次检出时序，统一遵循 [Git 目录过滤器规则](../jobs-git-repository/SKILL.md#markdown-toc-git)；文档须区分“已还原”与“无配置已跳过”，不能把同步成功写成所有 Markdown 已恢复。
 - 首次安装或修复既有生成态时，以现有工作区内容安全恢复本地标签，不用强制检出覆盖未提交正文。安装 / 恢复须保留暂存内容、模式、阶段、用户 flags 与部分暂存状态；为消除形态恢复造成的假修改，可按上述 Git 规则受控刷新 stat 缓存，只读验证不执行该刷新。过滤器工具目录自带 `README.md`，按 Git 规则分别说明机器条件注册与仓内安装的适用范围，并提供可复制安装、状态、索引检查、只读验证、预览和卸载命令；区分仓库首次接入时审查并整文件暂存全清单与配套工具文件、日常仅整文件暂存改动文档的流程，不替用户自动暂存。新增或移动含标签文档须更新清单与精确属性后按实际安装方式更新注册、验证；仅获准处理含标签文档时，不为追加说明修改无标签业务 README。用户明确要求的工具 / `Scripts` 目录说明按授权单独补齐。

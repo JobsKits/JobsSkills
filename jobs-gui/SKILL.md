@@ -76,6 +76,10 @@ description: 处理任何图形界面或前端任务时使用。覆盖桌面、�
 
 ## 五、<span id="delivery">源码、成品与验收</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
+- 在 JobsProds 创建或维护可点击原型时，按[原型目录隐藏规则](../jobs-software-project/软件项目开发与交付规范.md#jobsprods-hidden-ui)将产品及各分期的原型目录统一命名为 `.UI/`，交付前核对点号前缀、实际入口、工程引用和资源。
+- <span id="ui-frontend-parity">**UI 原型与各端前端代码平行维护。**</span>按需求或页面编号，在[前端评审表](./references/project-delivery/前端需求与评审模板.md#frontend)或已有资产盘点中关联同一产品的原型入口（如 `.UI/`）、各端页面及源码位置。只有原型时，列出目标端并标明未开发，按已确认的实施顺序编写正式代码，首次实现时逐项对齐。
+  - 原型或任一前端新增、修改、删除或修复功能时，在同一任务内同步修改对应原型和其余适用端。核对入口、布局、控件、交互、文案与翻译、主题、素材、权限、默认值、持久化和异常恢复。按平台与角色保留合理差异，注明原因和对应操作。多端共用实现时检查每端实际引用。
+  - 同步更新用例和说明，沿同一操作路径分别验证原型与各端，在盘点中记录各自证据、差异和未验项。原型演示数据与正式业务隔离，原型走查不能替代真实接口、设备或业务验收。
 - GUI 同时交付完整可修改源码（界面、业务、资源、翻译和必要配置）、工程／可复现构建或运行入口、最终可运行成品。用户指定原生工程时交付可编辑、可编译运行的实际 App target。解释型工具交付含完整运行资源、启动入口及运行条件的分发包，准确标注原生或解释型成品。
 - 安装／卸载面板的源码与成品集中在同一功能文件夹，外层仅放纯转发快捷入口，按[面板目录与快捷入口合同](./references/shell/安装卸载管理面板基准.md#panel-source-product-layout)维护。
 - GUI 修改后重建并核验成品。README、上级导航与项目资产盘点对应源码、入口和实际成品，记录构建来源、版本／摘要和验证范围。已有成品找不到源码时查本地仓库、原任务和可验证来源，保留既有产物并说明溯源状态。
@@ -96,6 +100,7 @@ description: 处理任何图形界面或前端任务时使用。覆盖桌面、�
 | Python／Qt 桌面控件与成品外观 | [Python／Qt 界面实现](./references/platforms/python-qt.md) |
 | 安装／卸载面板和应用包启动 | [安装卸载管理面板](./references/shell/安装卸载管理面板基准.md) · [桌面应用安装与启动](./references/shell/桌面应用安装与启动.md) |
 | Finder／Windows 资源管理器扩展的管理入口 | [桌面应用安装与启动](./references/shell/桌面应用安装与启动.md#os-extension-panels)。命中指定项目时读 [OS@Extension 入口与说明](./references/desktop/os-extension-entrypoints.md) |
+| Windows 桌面应用、独立 EXE 或右键功能直接或间接依赖 Git | [Windows Git 强制体检](../jobs-git-repository/SKILL.md#windows-git-health)，分别验证经启动器和直接打开成品的路径 |
 | Git 父子仓双端管理界面 | [Git 父子仓管理面板](./references/desktop/git-submodule-manager.md) |
 | 登录／注册切换、侧轨变形、键盘联动 | [JobsAppDoor 切换动效](./references/auth-switch-motion/auth-switch-motion.md) |
 | 中文手写与逐笔 Lottie 动画 | [汉字笔顺书写动效](./references/lottie-stroke-writing/lottie-stroke-writing.md)及其生成工具 |

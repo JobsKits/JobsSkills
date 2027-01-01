@@ -105,7 +105,7 @@ function stageAndCheck(repo, expectedFiles) {
 }
 
 test('plan leaves the repository untouched; apply installs exact attributes and supports ordinary staging', t => {
-  const names = ['README.md', 'Docs/中文 空格.md'];
+  const names = ['README.md', 'Docs/中文 空格.md', '文档/端侧📚示例.md'];
   if (process.platform !== 'win32') names.push('Docs/guide[1]*?.md', 'Docs/quote" and \'note.md');
   const repo = fixture(t, names);
   const originalIndex = repo.indexBytes();
@@ -151,6 +151,9 @@ test('plan leaves the repository untouched; apply installs exact attributes and 
   for (const name of decoys) assert.equal(attributes.get(name), 'unspecified', name);
   const text = fs.readFileSync(path.join(repo.root, '.gitattributes'), 'utf8');
   assert.ok(text.startsWith(originalAttributes.toString()));
+  assert.ok(text.includes('"/Docs/中文 空格.md" filter=jobs-markdown-toc'));
+  assert.ok(text.includes('"/文档/端侧📚示例.md" filter=jobs-markdown-toc'));
+  assert.doesNotMatch(text, /\\[23][0-7]{2}/);
   for (const name of registered) assert.ok(text.includes(`${attributePattern(name)} filter=${driver}`));
   assert.equal((text.match(/^# jobs-markdown-toc:start$/gm) ?? []).length, 1);
   stageAndCheck(repo, names);

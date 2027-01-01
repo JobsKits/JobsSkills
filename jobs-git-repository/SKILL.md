@@ -1,6 +1,6 @@
 ---
 name: jobs-git-repository
-description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitignore 规则与注释、.gitmodules 多平台子模块、父子仓 README、Markdown 目录过滤器、嵌套仓库、SourceTree 暂存与 Commit 路径修复、逐层提交推送、GitHub / Gitee 分支映射、OC main / byPods 与独立快照例外、脚本安装/升级入口或仓库级配置同步规则时使用。
+description: 凡 WindowsOS 程序或跨平台程序的 Windows 分支直接或间接依赖 Git，必须使用本技能落实 Git 健康体检、自动安装、升级与复检。其他适用场景包括 JobsMacEnvVarConfigs、Git 仓库结构、.gitignore 规则与注释、.gitmodules 多平台子模块、父子仓 README、Markdown 目录过滤器、嵌套仓库、SourceTree 暂存与 Commit 路径修复、逐层提交推送、GitHub / Gitee 分支映射、OC main / byPods 与独立快照例外、脚本安装/升级入口或仓库级配置同步规则。
 ---
 
 # Jobs [**Git**](https://git-scm.com/) 仓库规则
@@ -25,6 +25,7 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitignor
   - [1.8、Markdown 目录过滤器的仓库接入与验证](#markdown-toc-git)
   - [1.9、文件与同名目录迁移的暂存保护](#git-file-directory-staging)
   - [1.10、.gitignore 的说明与验证](#gitignore-comments)
+- [二、WindowsOS 程序的 Git 健康体检](#windows-git-health)
 
 </details>
 <!-- jobs-toc:end -->
@@ -115,6 +116,8 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitignor
 
 ### 1.8、<span id="markdown-toc-git">[**Markdown**](https://markdown.cn) 目录过滤器的仓库接入与验证</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
+- <span id="readable-attributes">**可读的路径规则。**</span> 自维护 `.gitattributes` 使用 UTF-8 原文书写中文、全角符号和表情。路径可用双引号包裹，只按 Git 语法处理双引号、反斜杠、控制字符和需按字面匹配的通配符。读取 Git 路径清单优先用 `-z`，不要把显示用的八进制转义写回文件。迁移只解码引号内能无损还原的 UTF-8 字节序列，保留属性、规则顺序、注释、换行、空格与匹配语义。逐仓用 `git check-attr -z --all --stdin` 比对前后结果，验证中文路径及易混淆的反例。生成器和回归用例同步修正，不依赖修改全局配置。
+
 - 用户确认的标准为本地编辑及拉取 / 检出后保留 `[toc]`、整文件暂存自动生成按标题层级缩进且默认收起的远端折叠目录，当前机器普通新克隆首次落盘即为 `[toc]`。目录识别、手写目录迁移、正文保护与用户自有 Skills 文档的适用边界，以 [Markdown 动态与折叠目录规则](../jobs-markdown-docs/SKILL.md#markdown-toc-filter)为主归属；本节只管 Git 接入，无目录文档不强加目录。
 - 按真实 Git 工作树根目录分组并去重，识别 `.git` 目录、子模块指针文件和链接工作树；父仓不登记子仓文件，不把嵌套独立仓库当普通目录，更不为目录任务改变 `.gitmodules`、gitlink、分支或远端。非 Git 目录、未检出的子模块及所有权不明目标单列报告。
   - 任务中发现普通目录已初始化为独立 Git（如 `git init` 后）、已登记或迁移为子模块，或工作树 / 实际 Git 元数据位置已变化时，重新解析受影响的 Git 根、Git 目录与文档归属；即使文档路径未变，也不能沿用父仓或变更前的验证结论。发现变化只触发复检，不授权初始化仓库或登记子模块。
@@ -154,5 +157,16 @@ description: 当任务涉及 JobsMacEnvVarConfigs、Git 仓库结构、.gitignor
 - 新建或维护 Jobs 自管的每份 `.gitignore`（含子目录）时，在文件开头用独立的 `#` 注释写明用途和适用范围。按用途在各组规则前说明关键匹配项及忽略原因，特殊例外和 `!` 重新纳入的路径需就近说明理由。注释从行首开始，禁止在匹配模式末尾追加说明。
 - 逐文件复用已有说明，按需补缺，禁止批量套模板覆盖。跳过第三方、自动生成及归属不明的文件。仅补注释时逐字保留所有非注释行及其顺序，包括空行、尾随空格、反斜线转义（如 `\#`、`\!`）和否定规则，保留原编码、换行格式及末行换行状态。
 - 若只改注释，核对修改前后的非注释行逐字节一致。选取应忽略和应保留的路径，逐条运行 `git check-ignore --no-index -v -- <路径>` 复核匹配规则与结果。新增注释会使行号偏移，输出中出现 `!` 否定模式表示该路径被重新纳入，不能只看有无输出。
+
+- 在 `~/Documents/GitHub` 批量维护或新建仓库时跳过顶层 `3rd/`、`IM/` 及其子树。其余有效 Git 工作树（含子模块）在根目录建立 `.graphify-out/`，按需生成 [**Graphify**](https://github.com/safishamsi/graphify) 图谱。新工作树自动建目录，并在仓库根 `.gitignore` 补齐 `.graphify-out/` 和旧目录 `graphify-out/`。macOS 按[新仓监听说明](./JobsGraphify.py/README.md#repo-monitor)恢复和验证，脚本建仓后需要立即暂存时先运行 `graphify --jobs-repos ensure "$repo"`。已有第三方工作树和 Skills 备份保留本地 `info/exclude`。迁移时核对已跟踪内容和暂存改动，只对已核实的图谱产物取消跟踪，保留本地文件。按 [JobsGraphify.py 说明](./JobsGraphify.py/README.md)恢复读写入口，校验更新后不产生旧目录。Windows 另设 Hidden 属性。
+
+## 二、<span id="windows-git-health">WindowsOS 程序的 Git 健康体检</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+- **凡在 Windows 上运行并直接或间接依赖 Git 的 Jobs 自维护程序，都必须在首次使用 Git 前完成体检。** 新建、修改、审查和打包时，按实际调用链扫描全部入口，包括跨平台程序的 Windows 分支、脚本、桌面程序、右键菜单、构建和部署工具。查清子进程、SDK 和包管理器的隐式调用，不能只搜索 `git` 字样或只检查启动器。
+- **缺失或损坏时自动安装，旧版自动升级至官方最新稳定版，已达标则复用，不降级。** 正常业务沿用原有启动确认和模式选择，Windows Git 优先于普通工具的可选升级规则，不再另问是否升级。保留系统权限提示和原有业务确认。帮助、预览、明确的只读检查、卸载及未选业务不触发安装或升级。Git 内部回调由外层入口先体检，避免递归安装。
+- 在本轮实际运行环境中解析 `git.exe`，执行 `git --version` 并检查业务所需能力。核对 PATH、安装登记和标准目录，排除失效路径与旧版本遮蔽。动态查询 [**Git for Windows 官方稳定版**](https://github.com/git-for-windows/git/releases/latest)，按数字比较各段版本及 Windows 打包修订号。不能凭命令存在、固定版本或旧缓存认定已是最新。
+- 核实目标系统、架构和安装来源，直接下载的安装包须校验官方 SHA-256。安装或升级后刷新当前进程的工具路径，复检实际调用的文件、版本和能力，让子进程使用同一份 Git，再继续原业务。无需用户重开终端。
+- 临时断网或限流导致查版失败时，仅在本机 Git 可用且没有已知版本不达标的情况下告警续行，明确标注未确认最新。无可用版本、校验失败、安装失败、用户取消或复检失败时停止依赖 Git 的操作，保留失败或取消状态。
+- 同步核对源码入口、可直接启动的 EXE 和独立分发包，确保随包体检模块可用。回归覆盖未安装、损坏、旧版、最新版、多版本 PATH、断网、校验失败、取消及只读无写入。分别记录隔离测试和 Windows 实机安装、升级及成品验证结果。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

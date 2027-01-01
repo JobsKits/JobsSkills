@@ -24,10 +24,11 @@ function git(root, args, options = {}) {
 export function attributePattern(relative) {
   const pattern = '/' + relative.replace(/[\\*?\[\]]/g, value => '\\' + value);
   let quoted = '"';
-  for (const byte of Buffer.from(pattern)) {
-    if (byte === 34 || byte === 92) quoted += '\\' + String.fromCharCode(byte);
-    else if (byte >= 32 && byte <= 126) quoted += String.fromCharCode(byte);
-    else quoted += '\\' + byte.toString(8).padStart(3, '0');
+  for (const char of pattern) {
+    const code = char.codePointAt(0);
+    if (char === '"' || char === '\\') quoted += '\\' + char;
+    else if (code < 32 || code === 127) quoted += '\\' + code.toString(8).padStart(3, '0');
+    else quoted += char;
   }
   return quoted + '"';
 }

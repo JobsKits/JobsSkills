@@ -249,7 +249,7 @@ description: 当任务涉及 CocoaPods、Podfile / Podfile.deps 书写与对齐�
 #### 1.6.3、<span id="ios-pod-entry-pairing">Pod Install 与 Pod Update 四类入口联动</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 - **触发与方向**。改动任一命令、入口或共用子任务的调用、输入、输出、日志、进度、退出码时，同时检查 `pod install` 和 `pod update` 的下列四类入口。沿真实调用链修复所有受影响的副本，已有共同实现的只改一处并逐入口验证。保留各项目原有依赖、完整与基础模式、安装专属任务及交互边界，不为对齐展示增加维护操作。
-- **六个工作区**。以本机 `~/Documents/GitHub/` 为定位起点，核对 `JobsBaseConfig/JobsBaseConfig@Jobs{OC,Swift,SwiftUI}BaseConfigDemo` 三个工程、`JobsOCBaseConfigDemo@ByPods`、`JobsBaseConfig/JobsBaseConfig@JobsFlutterBaseConfigDemo/ios`、`JobsProds/JobsIM/代码/项目代码/项目代码/iOS`。路径迁移时从菜单配置和工程目录反查，运行脚本使用相对路径。
+- **工作区与在用分期**。以本机 `~/Documents/GitHub/` 为定位起点，核对 `JobsBaseConfig/JobsBaseConfig@Jobs{OC,Swift,SwiftUI}BaseConfigDemo` 三个工程、`JobsOCBaseConfigDemo@ByPods`、`JobsBaseConfig/JobsBaseConfig@JobsFlutterBaseConfigDemo/ios`、`JobsProds/JobsIM/JobsIM@{1,2}/项目代码/大前端代码/移动端代码/iOS`。路径迁移时从菜单配置和工程目录反查，运行脚本使用相对路径。
   1、**Xcode Behaviors**。核对实际挂载的 `Scripts/ScriptsByPods/【MacOS@Xcode】🫘当前工程Pod Install.command/` 与同级 `Pod Update` 同名包，跟踪 OC 的 `Cocoapods相关脚本`、符号链接或转发脚本直至真实实现。保留空回车基础模式与大写 `YES` 完整模式，交互式 PIF 恢复直接回车放行。
   2、**手动终端**。从各工程 `Podfile` 所在目录直接执行的两个命令都要覆盖。查 `Podfile`、`Scripts/ScriptsByPods/jobs_pod_output.rb/jobs_pod_output.rb` 及实际调用的报告、Unity、Flutter、CodeGraph 和 Skills 脚本，防止绕开外层包装时丢失提示或重复打印结论。
   3、**Sourcetree**。反查 `~/Library/Application Support/SourceTree/actions.plist` 中 `Pod_Install`、`Pod_Update` 各自的 `@终端` 与 `@Sourcetree` 动作及 `$REPO` 传参。按[双位置规则](../jobs-macos-shell/Sourcetree脚本路径与挂载规则.md#dual-locations)平行维护 `~/SourceTree.command/SourceTree@MacOS` 与 `JobsGenesis/JobsCommand@SourceTree/SourceTree@MacOS` 的脚本包、说明和登记模板，逐份 `cmp`。应用内窗口无交互时保留纯文本和真实状态。

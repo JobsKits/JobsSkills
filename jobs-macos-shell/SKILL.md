@@ -1,6 +1,6 @@
 ---
 name: jobs-macos-shell
-description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、WindowsOS PowerShell／Batch（.ps1／.cmd／.bat）、执行策略与冷启动、脚本片段必读、内置自述、防误触确认、函数拆分、main 入口编排、Homebrew、开发环境下载按出口 IP 选源与低速回退、退出码配色、自检、批量脚本、压缩包输出、Sourcetree 自定义动作脚本、clean 命令与双端右键清理联动、安装／卸载脚本及执行封装，或系统右键功能的 MacOS / Windows 双端范围和独立工程时使用。
+description: 当任务涉及任一工程的部署脚本、单系统独立交付、MacOS 原生 Shell、zsh、.sh、.command、WindowsOS PowerShell／Batch（.ps1／.cmd／.bat）、执行策略与冷启动、Windows 程序的 Git 健康体检、脚本片段必读、内置自述、防误触确认、函数拆分、main 入口编排、Homebrew、开发环境下载按出口 IP 选源与低速回退、退出码配色、自检、批量脚本、压缩包输出、Sourcetree 自定义动作脚本、clean 命令与双端右键清理联动、安装／卸载脚本及执行封装，或系统右键功能的 MacOS / Windows 双端范围和独立工程时使用。
 ---
 
 # Jobs [**MacOS**](https://www.apple.com/macos/) Shell 脚本规范
@@ -112,10 +112,10 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 仅供其它脚本 `source` 的函数库如果确实需要加载时初始化，应把初始化逻辑集中到一个模块初始化函数，并在文件末尾保留唯一一次初始化调用；不能在文件各处散落执行语句。
 
 - 优先写原生 Shell，能用 MacOS 自带工具解决就不引入 [**Python**](https://www.python.org) / [**Node.js**](https://nodejs.org/) / [**Ruby**](https://www.ruby-lang.org/) 依赖。
-- <span id="script-portable-self-contained">部署与反部署脚本以“移植过去即可使用”为交付要求。</span>按声明的项目／脚本包相对结构复制到目标机器后，用户应能直接运行目标平台原生入口；不得为了复用或生成脚本，额外要求用户配置与业务无关的 Python、Node.js、Ruby 等环境，或先执行开发期生成器才能得到可用入口。
-- 部署自述、资源原点与清单、互斥锁、进程身份、退出清理、备份恢复等核心控制逻辑直接内嵌到各平台部署／反部署脚本，使用该平台原生 Shell／PowerShell。允许为自包含保留必要冗余，不因减少重复而抽出必须随身加载的生命周期函数库或状态模块；同一修复查齐授权范围内的全部副本，同源实现做内容核对，不同语言实现做行为等价验证。
-- 自包含按实际交付边界验收：业务源码、锁清单、发布包及明确声明的资源仍按原项目布局提供；业务真正需要的 SDK、数据库和工具由入口按既有授权自检、准备与复检，不新增与部署业务无关的解释器要求。快捷入口按[纯转发合同](#script-shortcut-dispatch)转交本平台唯一实施脚本，复用其自述与确认，不复制整套实施流程。
-- 验证完整交付目录复制／改名、中文空格路径、工程外工作目录、脱离旧函数库仍可部署和反部署，以及取消、失败、中断、重复执行和旧状态清单兼容；保留[配对反部署](#paired-deployment-rollback)的归属、数据与危险确认边界。测试工具自身的依赖与交付脚本依赖分开记录，不为验证安装、停止或卸载用户真实部署。
+- <span id="script-portable-self-contained">**所有工程的部署脚本按目标系统独立交付。**</span> 新建、维护、迁移和打包都要遵守。用户可以单独拷走目标系统文件夹，也可以在部署副本中移除其他系统、公共目录和部署根部文件。保留[必要业务文件](../jobs-software-project/软件项目开发与交付规范.md#deployment-shared-components)后，该系统的安装、升级、启停、恢复、反部署、归零及快捷入口均须按原约定工作。单系统工程和通用单脚本同样适用。
+- 用目标平台原生 Shell／PowerShell 等实现。各实施脚本直接内嵌所需的部署自述、配置向导、环境与实例检查、二维码工具、工具下载地址、版本、校验值、配置模板、资源原点与清单、互斥锁、进程身份、退出清理和备份恢复逻辑。允许必要冗余。保留依赖及许可声明。需要释放工具时从内嵌内容写入本次专用临时目录，核对内容并在退出时清理。
+- 不得把公用模块另存为必带文件，即使复制到每个系统目录也不符合内嵌要求。不得借助外部函数库、软链接、开发机路径、其他系统目录、预生成步骤或联网回取这些模块。不得为复用额外要求安装 Python、Node.js、Ruby 等环境。业务所需的 SDK、数据库及工具按既有授权自检、准备、复检。快捷入口按[纯转发合同](#script-shortcut-dispatch)仅转交本系统包内的唯一实施脚本，复用其自述和确认。
+- 同轮修复全部适用平台和随包副本。同源模块按内容或摘要比对，跨语言按行为核对。同一脚本从自身位置或显式指定的业务根目录寻址。按[单系统隔离验收](../jobs-software-project/软件项目开发与交付规范.md#deployment-isolation)逐端验证，覆盖取消、失败、中断、重复执行和旧状态兼容。保留[配对反部署](#paired-deployment-rollback)的归属、数据与危险确认边界。分开记录测试依赖与运行依赖，不为验证安装、停止或卸载用户真实部署。
 - 涉及批量文件处理时，使用 `find ... -print0` + `while IFS= read -r -d ''`，路径必须全程加引号，兼容空格、中文、括号和特殊符号。
 - 涉及文本替换时，优先使用 `grep -Fq`；复杂替换可以使用 `perl`，避免脆弱的 `sed` 转义。
 
@@ -340,7 +340,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 查找 `brew` 时按顺序兼容：`command -v brew`、`/opt/homebrew/bin/brew`、`/usr/local/bin/brew`；已经能调用 `brew` 时，再用 `brew --prefix` 校验真实前缀。
 - 写入 shellenv 时必须防重复追加，使用明显的 header / footer 块。
 - 写入配置后要让当前终端立即生效：`eval "$shellenv_cmd"`。
-- <span id="optional-tool-upgrade">可选升级确认</span>：普通脚本遇到已安装且可用的工具，由用户决定是否升级。提示“直接回车跳过升级并继续；输入任意字符后回车执行升级”，保留空格和反斜杠等输入，不修剪空白。EOF 或无交互输入不能授权升级，Ctrl+C 仍取消当前流程。脚本开场确认、必需依赖缺失或版本不足的安装／修复、危险操作门禁均按各自规则执行。
+- <span id="optional-tool-upgrade">可选升级确认</span>：涉及 Windows 上的 Git 时，优先执行[Windows Git 强制体检](../jobs-git-repository/SKILL.md#windows-git-health)。普通脚本中的其他可用工具由用户决定是否升级。提示“直接回车跳过升级并继续；输入任意字符后回车执行升级”，保留空格和反斜杠等输入，不修剪空白。EOF 或无交互输入不能授权升级，Ctrl+C 仍取消当前流程。脚本开场确认、必需依赖缺失或版本不足的安装／修复、危险操作门禁均按各自规则执行。
 - 已安装 [**Homebrew**](https://brew.sh/) 时，先做本机健康检查。普通脚本只有取得本轮可选升级授权后才执行 `brew update`（Homebrew 本体及索引更新）或已明确展示范围的 `brew upgrade`。未选择升级时直接继续，并对后续必要的 `brew install` 等命令按次设置 `HOMEBREW_NO_AUTO_UPDATE=1`，防止隐式刷新。可选维护失败须如实记录，现有工具仍通过业务健康检查时可以继续。 所有健康体检中实际触发的安装、修复和更新遵循 [Homebrew 下载选路](#homebrew-network-routing)。
 - 改动专用环境更新脚本时，按 [update 各入口同轮对账](./系统右键菜单双端与独立安装规范.md#environment-update-exception) 同步共同变更，保留各平台实际工具和授权边界。
 - 涉及 CLT、[**Xcode**](https://developer.apple.com/xcode/)、[**CocoaPods**](https://cocoapods.org/)、[**Flutter**](https://flutter.dev/)、[**Android Studio**](https://developer.android.com/studio?hl=zh-c)、[**Java**](https://www.java.com/)、[**Ruby**](https://www.ruby-lang.org/)、[**Node.js**](https://nodejs.org/) 等工具链时，先检查再执行，失败时输出下一步排查方向。
@@ -383,7 +383,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
   ```
 
 - 修改 `.command` 后确认 shebang、`SCRIPT_DIR` / `LOG_FILE`、内置自述、回车确认、`main "$@"`、路径引号、前文规定的危险操作门禁、普通升级动作不是默认执行，并核对自动识别与键盘选择路径。
-- 修改路径定位或 App 启动入口时，把完整交付目录复制到不同位置、改名后，从无关工作目录验证仍能定位自己的脚本与资源；覆盖空格、中文路径及依赖真实缺失分支。跨机分发场景另外用夹具模拟 App 与外置目录分离，核对包内资源、显式目录及选择 / 取消行为；夹具通过、系统真实 AppTranslocation、AirDrop 接收后的另一台电脑启动分别声明验证状态，不以普通复制冒充真实跨机验收，也不以真实安装 / 卸载代替寻址测试。
+- 修改路径定位或 App 启动入口时，把实际交付目录（部署脚本只带目标系统及必要业务文件）复制到不同位置、改名后，从无关工作目录验证仍能定位自己的脚本与资源；覆盖空格、中文路径及依赖真实缺失分支。跨机分发场景另外用夹具模拟 App 与外置目录分离，核对包内资源、显式目录及选择 / 取消行为；夹具通过、系统真实 AppTranslocation、AirDrop 接收后的另一台电脑启动分别声明验证状态，不以普通复制冒充真实跨机验收，也不以真实安装 / 卸载代替寻址测试。
 
 
 ### <span id="jobs-toc-heading-14" data-jobs-toc="v2">1.7、脚本运行策略与自检定义 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
@@ -395,7 +395,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 非 Sourcetree 且没有可交互标准输入时，应报错退出并提示改用终端执行，不能静默跳过确认后继续真实业务。
 
 - <span id="script-snippet-reference">脚本片段必读</span>：新写或修改任何脚本时，除对应语言 Skill 与公约外，必须先读取 JobsDocs 中目标平台的脚本片段，再选择与当前职责匹配的现行范本；不能只读 Skill 就跳过片段。此共同规则覆盖 Shell、PowerShell／Batch、Python／Ruby 等脚本；跨 MacOS／WindowsOS 的任务两份都读，其它平台只借鉴共通控制流程并重新核验本平台能力。
-  - 本机 [**MacOS**](https://www.apple.com/macos/) 范本：`/Users/jobs/Documents/GitHub/JobsDocs/🔥Shell脚本代码片段.md/Shell脚本代码片段.md`；[**Windows**](https://www.microsoft.com/windows) 范本：`/Users/jobs/Documents/GitHub/JobsDocs/🔥Shell脚本代码片段.md/Windows脚本代码片段.md`。优先读取本机现行内容；原 [JobsDocs Shell 远程入口](https://github.com/JobsKits/JobsDocs/blob/main/🔥Shell脚本代码片段.md/Shell脚本代码片段.md)仅作定位线索，不把本轮本地新增视为已经发布。
+  - 本机 [**MacOS**](https://www.apple.com/macos/) 范本：`/Users/jobs/Documents/GitHub/JobsDocs/🔥Shell脚本代码片段/Shell脚本代码片段.md`；[**Windows**](https://www.microsoft.com/windows) 范本：`/Users/jobs/Documents/GitHub/JobsDocs/🔥Shell脚本代码片段/Windows脚本代码片段.md`。优先读取本机现行内容；原 [JobsDocs Shell 远程入口](https://github.com/JobsKits/JobsDocs/blob/main/🔥Shell脚本代码片段/Shell脚本代码片段.md)仅作定位线索，不把本轮本地新增视为已经发布。
   - 复用前核对片段标注的来源、解释器／版本、适用范围、依赖、输入输出、确认与恢复边界；优先使用 Jobs 自维护的成熟来源及现行纠错范本，旧例不因留在文档里就成为新标准。按当前职责做最小必要改造，不能盲目照搬或覆盖已有业务与用户改动；验证引用片段在当前任务中的实际行为。
   - 上述路径只供开发时查阅，交付脚本不得在运行时 `source`、导入或依赖本机文档路径。路径失效时先按 JobsDocs 仓库与文件名重新定位，仍无法读取则明确说明未应用的片段，不声称已经参考。
 
@@ -465,7 +465,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
   main "$@"
   ```
 
-- 安装／更新入口中的自检先识别现有安装与健康状态：缺失或损坏按[条件式自愈](#dependency-self-healing)补齐；已有健康工具按用户本轮选择决定是否升级，不把只读健康检查自动变成升级。
+- 安装／更新入口中的自检先识别现有安装与健康状态：缺失或损坏按[条件式自愈](#dependency-self-healing)补齐；已有工具按[可选升级确认及其例外](#optional-tool-upgrade)处理，只读检查不执行升级。
 - 自检、安装、升级都必须先检查再执行，并遵守交互确认：普通写操作不能默认执行，危险动作遵循前文门禁及用户明确约定的例外；新写或升级脚本继续统一使用 `# shell: zsh`，除非目标环境明确不是 MacOS / zsh。
 
 #### 1.7.1、<span id="dependency-self-healing">依赖链完整性与条件式自愈</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
@@ -531,7 +531,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - 按[依赖链自愈](#dependency-self-healing)和[可选升级确认](#optional-tool-upgrade)区分检查与修复。修复要有当前入口已声明且用户确认的授权，显示涉及公式、现存版本、失效目标及预计变更。等待占用安装或更新锁的 Homebrew 操作结束后再复核目标，保留 Homebrew 原生互斥。独立下载缓存锁不阻塞定向修复。
 - 使用能复核影响范围的 Homebrew 定向修复操作，保护用户 pin、依赖兼容性及仍可用的历史版本。公式重装可能联动依赖及清理，须明确限定实际作用域。不得用全局更新、批量清除链接、创建空版本目录或将链接强指到旧版代替修复。确需移开阻碍官方命令的失效记录时，须保存精确原目标、在互斥保护下操作，并在失败路径按当前记录状态安全恢复，避免覆盖 Homebrew 后续生成的链接。
 - 同一已验证故障只定向处理一次。操作后复核活动链接及实际版本目录，再调用业务所需工具执行最小用例。失败保留真实命令状态及前后路径，按原流程的阻断／降级边界处理。用户取消、只读、离线禁装或纯净模式保持原有约束。
-- 把验证过的实现内嵌到各自脚本，运行时不读取专项文档或工程外函数库。用隔离 Cellar、假 Homebrew 及中文空格路径验证健康、断链恢复、并发写入、权限或版本异常、拒绝／取消、命令失败及复检失败。正式入口、运行环境实测和隔离验证分开记录。[JobsDocs Homebrew 安装记录检查与修复范本](</Users/jobs/Documents/GitHub/JobsDocs/🔥Shell脚本代码片段.md/Shell脚本代码片段.md#homebrew-keg-link-repair>)
+- 把验证过的实现内嵌到各自脚本，运行时不读取专项文档或工程外函数库。用隔离 Cellar、假 Homebrew 及中文空格路径验证健康、断链恢复、并发写入、权限或版本异常、拒绝／取消、命令失败及复检失败。正式入口、运行环境实测和隔离验证分开记录。[JobsDocs Homebrew 安装记录检查与修复范本](</Users/jobs/Documents/GitHub/JobsDocs/🔥Shell脚本代码片段/Shell脚本代码片段.md#homebrew-keg-link-repair>)
 
 #### 1.7.6、<span id="cocoapods-network-routing">CocoaPods 下载回退</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -625,6 +625,7 @@ description: 当任务涉及 MacOS 原生 Shell、zsh、.sh、.command、Windows
 - `.bat`／`.cmd` 保持薄入口。按 `%~dp0` 和已知相对路径找到随包实施脚本并确认存在，引用完整路径，关闭延迟展开以保留路径中的 `!`，避免用 `call` 二次解析用户参数。启动系统对应位数的 [**Windows PowerShell**](https://learn.microsoft.com/powershell/scripting/windows-powershell/overview) 或项目明示版本的宿主，使用 `-NoProfile`，以 `-File` 后接脚本与其参数。立即捕获外部命令退出码，校验结构化回执和实际目标，清理与暂停后仍返回原失败码。复杂数据按约定的文件或参数协议传递。[PowerShell 启动参数](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-5.1) · [cmd 解析规则](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd)
 - 先确认失败发生在 PowerShell 加载前还是脚本业务中。用 `Get-ExecutionPolicy -List` 分清默认／本地配置与 `MachinePolicy`、`UserPolicy`。优先使用可在现行策略下运行的已审阅或签名入口。确认属于本机默认限制且确需放行时，只给这次新建 PowerShell 子进程设置必要策略。受信本地或签名助手优先采用 `RemoteSigned`。只有项目明示理由且符合用户已授权的范围时，才对本发行包中经过审阅、由固定相对路径确定的助手使用进程级 `Bypass`。在入口说明中注明适用文件和随进程结束的范围。管理员策略阻止时停止，说明实际拦截及管理员批准的分发途径。保留现有机器／用户配置、注册表、Profile 和下载来源标记。此规则只适用于随包实施文件。[PowerShell 执行策略及优先级](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1)
 - Batch 冷启动和错误分支的关键命令、标签与诊断优先使用无 BOM 的 ASCII、CRLF，中文提示由正确解码的后续宿主显示。含中文的 PowerShell 5.1 源码保存为 UTF-8 带 BOM。即使入口切到 `chcp 65001`，也要明确并验证脚本源码、控制台、重定向日志和跨进程回执各自的编码。含非 ASCII 的路径按 Unicode 保真传递。临时修改现有终端代码页时，成功、失败和取消均恢复进入时状态。[PowerShell 字符编码](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding?view=powershell-5.1) · [控制台代码页](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chcp)
+- Windows 入口直接调用 Git 或经子进程、SDK、包管理器间接依赖 Git 时，必须执行[Windows Git 强制体检](../jobs-git-repository/SKILL.md#windows-git-health)。独立脚本和随包副本均须覆盖。
 - 冷启动按实际宿主、可执行工具和版本、必需包或驱动、业务启动顺序分层体检。先复用能实际运行并通过版本检查的已有环境，识别 WindowsApps 商店别名与只负责管理解释器的启动器。先展示缺项和安装范围，再按[依赖链自检](#dependency-self-healing)及对应语言的确认规则处理已授权缺项。无 Python 时由当前系统可运行的原生入口检查或准备兼容解释器。选择项目认可、可核实的发布来源，默认可用应用私有目录，安装后用实际将被启动的解释器复检所需依赖。分开报告入口被策略拦截、缺少解释器、安装失败、包导入失败及驱动或授权缺项。
 - 逐仓回归时查齐启动、打包及生成副本，保留各项目约定的入口、参数与失败码。用隔离依赖覆盖健康环境、缺 Python、仅商店别名、仅缺包、拒绝或取消、策略拒绝、失败及安装后复检；检查中文／空格／括号路径、非项目工作目录、重定向及原控制台恢复。用声明支持的目标系统运行真实 `cmd.exe` 和目标 PowerShell，涉及 Windows 10 Home 时覆盖其普通账户冷机。分开记录静态审查、模拟分支、目标系统启动与成品实测。
 

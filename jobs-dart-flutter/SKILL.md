@@ -28,6 +28,8 @@ description: 当任务涉及 Dart、Flutter、工程目录与 README、Dart 源�
 
 鸿蒙适配涉及华为工具或 SDK 下载／补齐时，执行[华为工具链固定镜像规则](../jobs-software-project/软件项目开发与交付规范.md#huawei-toolchain-mirror)，实际制品统一取自用户指定的 [**libsdl.org**](https://libsdl.org/)，不把官网登录作为下载前提；Flutter 主线 SDK 和用户 fork 的来源继续遵守各自已有规则，不混同工具制品与 Git 仓库。
 
+在 Windows 上运行的工程工具涉及 Git 时，必须执行[Windows Git 强制体检](../jobs-git-repository/SKILL.md#windows-git-health)，包括 Flutter SDK、FVM 和 Pub 获取 Git 依赖时的间接调用。
+
 用户要求项目跟随最新 stable 时，先核对官方发布清单和项目锁定的 FVM 版本，再按实际版本差更新。主线 Flutter 与鸿蒙适配 SDK 分别核对 Dart、Flutter 约束；适配版落后时保留工程要求并报告差值。Flutter 项目配置与运行入口的清单查询、SDK 制品及 Apple 平台工具须预置镜像回退。参见 [Flutter SDK 选路](../jobs-macos-shell/SKILL.md#flutter-sdk-network-routing)、[Homebrew 选路](../jobs-macos-shell/SKILL.md#homebrew-network-routing)和 [CocoaPods 选路](../jobs-macos-shell/SKILL.md#cocoapods-network-routing)。
 
 涉及界面实现时，加载 [Flutter GUI 实现规范](../jobs-gui/references/platforms/flutter.md)，执行[全局文字样式与界面尺寸](./Flutter目录与源码注释规范.md#flutter-text-styles-and-scale)。
